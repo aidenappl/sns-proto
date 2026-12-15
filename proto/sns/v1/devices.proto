@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+
+// Device is one install of an app. It exists even when push permission is
+// denied, so installs that never subscribe are still tracked. Subscriptions
+// (push channels) hang off a device.
+message Device {
+  string id = 1;
+  // The user the device is linked to now; empty when signed out.
+  string external_id = 2;
+  Platform platform = 3;
+  DeviceInfo info = 4;
+  Permission permission = 5;
+  SessionStats sessions = 6;
+  google.protobuf.Timestamp first_seen_at = 7;
+  google.protobuf.Timestamp last_seen_at = 8;
+  // SNS thinks the app was uninstalled (every subscription went invalid and
+  // the device stopped reporting).
+  bool likely_uninstalled = 9;
+}
+
+// DeviceInfo describes an install. Every field is optional: a device reports
+// what it knows, and only fields that are set are updated.
+message DeviceInfo {
+  // e.g. "iPhone17,1".
+  string model = 1;
+  // e.g. "iOS".
+  string os_name = 2;
+  string os_version = 3;
+  string app_version = 4;
+  string app_build = 5;
+  string sdk_version = 6;
+  // BCP 47, e.g. "en-AU".
+  string locale = 7;
+  // IANA, e.g. "Australia/Sydney".
+  string timezone = 8;
+}
+
+// Permission is the OS notification permission.
+message Permission {
+  PermissionStatus status = 1;
+  // Per-setting detail where the OS reports it, keyed by setting
+  // (alert, badge, sound, lock_screen, notification_center, critical_alert,
+  // time_sensitive, scheduled_delivery, ...).
+  map<string, SettingState> settings = 2;
+}
+
+// SettingState is one notification setting's state.
+enum SettingState {
+  SETTING_STATE_UNSPECIFIED = 0;
+  SETTING_STATE_ENABLED = 1;
+  SETTING_STATE_DISABLED = 2;
+  SETTING_STATE_NOT_SUPPORTED = 3;
+}
+
+// SessionStats summarizes app sessions on a device.
+message SessionStats {
+  int64 count = 1;
+  int64 total_duration_seconds = 2;
+  google.protobuf.Timestamp last_session_at = 3;
+}
+
+// Session is one foreground session, reported by the SDK when it ends.
+message Session {
+  // A client-generated UUIDv7, used to dedupe retries.
+  string id = 1;
+  google.protobuf.Timestamp started_at = 2;
+  int64 duration_seconds = 3;
+}

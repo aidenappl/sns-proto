@@ -1,0 +1,307 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+
+// AppsService administers an org's apps: platforms, provider credentials,
+// server keys and identity keys. Admin only, except GetApp: an app-scoped
+// `sns_` key may read its own app.
+//
+// Secrets go in and never come back out. A credential's private key is never
+// returned; a server key is returned once, when it is created.
+service AppsService {
+  // CreateApp creates an app in an org.
+  rpc CreateApp(CreateAppRequest) returns (CreateAppResponse);
+  // GetApp returns one app. With an app-scoped key, app may be empty: the
+  // key's own app.
+  rpc GetApp(GetAppRequest) returns (GetAppResponse);
+  // ListApps lists an org's apps.
+  rpc ListApps(ListAppsRequest) returns (ListAppsResponse);
+  // UpdateApp renames an app or changes its default payload format.
+  rpc UpdateApp(UpdateAppRequest) returns (UpdateAppResponse);
+  // SetAppPlatform adds or replaces one platform's config (the APNs topic for
+  // iOS).
+  rpc SetAppPlatform(SetAppPlatformRequest) returns (SetAppPlatformResponse);
+  // CreateCredential uploads a provider credential. SNS verifies it with the
+  // provider before storing it, sealed.
+  rpc CreateCredential(CreateCredentialRequest) returns (CreateCredentialResponse);
+  // ListCredentials lists an app's credentials, without their secrets.
+  rpc ListCredentials(ListCredentialsRequest) returns (ListCredentialsResponse);
+  // VerifyCredential re-runs the provider check on a stored credential.
+  rpc VerifyCredential(VerifyCredentialRequest) returns (VerifyCredentialResponse);
+  // DeactivateCredential stops SNS using a credential.
+  rpc DeactivateCredential(DeactivateCredentialRequest) returns (DeactivateCredentialResponse);
+  // CreateApiKey mints an `sns_` server key and returns it once.
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+  // ListApiKeys lists an app's server keys by prefix.
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
+  // RevokeApiKey revokes a server key.
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
+  // AddIdentityKey adds a public key the app's backend signs identity tokens
+  // with (SdkService.Identify). Several can be active, by kid.
+  rpc AddIdentityKey(AddIdentityKeyRequest) returns (AddIdentityKeyResponse);
+  // ListIdentityKeys lists an app's identity keys.
+  rpc ListIdentityKeys(ListIdentityKeysRequest) returns (ListIdentityKeysResponse);
+  // RevokeIdentityKey revokes an identity key.
+  rpc RevokeIdentityKey(RevokeIdentityKeyRequest) returns (RevokeIdentityKeyResponse);
+}
+
+// App is a product (not a bundle): per-platform config lives in platforms.
+message App {
+  string id = 1;
+  string org_id = 2;
+  // Unique within the org, e.g. "ledger".
+  string slug = 3;
+  string name = 4;
+  // What subscriptions get when they don't say.
+  PayloadFormat default_payload_format = 5;
+  repeated AppPlatform platforms = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// AppPlatform is one platform's config. Exactly one config is set, matching
+// platform.
+message AppPlatform {
+  Platform platform = 1;
+  Provider provider = 2;
+  oneof config {
+    // Apple platforms.
+    ApnsConfig apns = 10;
+  }
+}
+
+// ApnsConfig is an Apple platform's APNs config.
+message ApnsConfig {
+  // The APNs topic: the app's bundle id.
+  string topic = 1;
+}
+
+// Credential is a provider credential, without its secret.
+message Credential {
+  string id = 1;
+  Provider provider = 2;
+  // Credentials may be ENVIRONMENT_BOTH (a legacy key).
+  Environment environment = 3;
+  bool active = 4;
+  google.protobuf.Timestamp last_verified_at = 5;
+  // The provider's answer when it last failed.
+  string last_error = 6;
+  google.protobuf.Timestamp created_at = 7;
+  oneof detail {
+    ApnsTokenKeyInfo apns_token_key = 10;
+  }
+}
+
+// ApnsTokenKeyInfo describes an APNs token-based (.p8) key.
+message ApnsTokenKeyInfo {
+  string key_id = 1;
+  string team_id = 2;
+  ApnsKeyScope scope = 3;
+}
+
+// ApnsKeyScope is what an APNs key may send to.
+enum ApnsKeyScope {
+  APNS_KEY_SCOPE_UNSPECIFIED = 0;
+  // Only the app's topic. SNS's default: a team key would cross tenants.
+  APNS_KEY_SCOPE_TOPIC = 1;
+  // Every app on the Apple team.
+  APNS_KEY_SCOPE_TEAM = 2;
+}
+
+// ApnsTokenKey is an APNs .p8 key to upload.
+message ApnsTokenKey {
+  string key_id = 1;
+  string team_id = 2;
+  // Unspecified means topic.
+  ApnsKeyScope scope = 3;
+  // The .p8 file's PEM contents. Sealed at rest; never returned.
+  string private_key_pem = 4;
+}
+
+// ApiKey is an `sns_` server key, without the key itself.
+message ApiKey {
+  string id = 1;
+  string name = 2;
+  // The key's first characters, to recognize it.
+  string prefix = 3;
+  google.protobuf.Timestamp last_used_at = 4;
+  google.protobuf.Timestamp revoked_at = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// IdentityKey is an ES256 public key for identity tokens.
+message IdentityKey {
+  // The JWT kid it is selected by.
+  string kid = 1;
+  string public_key_pem = 2;
+  google.protobuf.Timestamp revoked_at = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message CreateAppRequest {
+  // The org's id or slug.
+  string org = 1;
+  string slug = 2;
+  string name = 3;
+  // Unspecified means sns.
+  PayloadFormat default_payload_format = 4;
+  repeated AppPlatform platforms = 5;
+}
+
+message CreateAppResponse {
+  App app = 1;
+}
+
+message GetAppRequest {
+  // The app's id or slug (a slug needs org).
+  string app = 1;
+  // The org's id or slug, to resolve an app slug.
+  string org = 2;
+}
+
+message GetAppResponse {
+  App app = 1;
+  // Active subscriptions by platform.
+  map<string, int64> subscription_counts = 2;
+}
+
+message ListAppsRequest {
+  // The org's id or slug.
+  string org = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListAppsResponse {
+  repeated App apps = 1;
+  string next_page_token = 2;
+}
+
+message UpdateAppRequest {
+  // The app's id.
+  string app = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+  // Unspecified leaves it unchanged.
+  PayloadFormat default_payload_format = 3;
+}
+
+message UpdateAppResponse {
+  App app = 1;
+}
+
+message SetAppPlatformRequest {
+  // The app's id.
+  string app = 1;
+  AppPlatform platform = 2;
+}
+
+message SetAppPlatformResponse {
+  App app = 1;
+}
+
+message CreateCredentialRequest {
+  // The app's id.
+  string app = 1;
+  // Sandbox, production, or both for a legacy key.
+  Environment environment = 2;
+  oneof credential {
+    ApnsTokenKey apns_token_key = 10;
+  }
+}
+
+message CreateCredentialResponse {
+  Credential credential = 1;
+}
+
+message ListCredentialsRequest {
+  // The app's id.
+  string app = 1;
+}
+
+message ListCredentialsResponse {
+  repeated Credential credentials = 1;
+}
+
+message VerifyCredentialRequest {
+  string id = 1;
+}
+
+message VerifyCredentialResponse {
+  Credential credential = 1;
+  bool ok = 2;
+  // The provider's answer when it failed.
+  string reason = 3;
+}
+
+message DeactivateCredentialRequest {
+  string id = 1;
+}
+
+message DeactivateCredentialResponse {
+  Credential credential = 1;
+}
+
+message CreateApiKeyRequest {
+  // The app's id.
+  string app = 1;
+  string name = 2;
+}
+
+message CreateApiKeyResponse {
+  ApiKey api_key = 1;
+  // The full `sns_` key. Shown once.
+  string key = 2;
+}
+
+message ListApiKeysRequest {
+  // The app's id.
+  string app = 1;
+}
+
+message ListApiKeysResponse {
+  repeated ApiKey api_keys = 1;
+}
+
+message RevokeApiKeyRequest {
+  string id = 1;
+}
+
+message RevokeApiKeyResponse {
+  ApiKey api_key = 1;
+}
+
+message AddIdentityKeyRequest {
+  // The app's id.
+  string app = 1;
+  // Unique within the app.
+  string kid = 2;
+  // An ES256 (P-256) public key, PEM.
+  string public_key_pem = 3;
+}
+
+message AddIdentityKeyResponse {
+  IdentityKey identity_key = 1;
+}
+
+message ListIdentityKeysRequest {
+  // The app's id.
+  string app = 1;
+}
+
+message ListIdentityKeysResponse {
+  repeated IdentityKey identity_keys = 1;
+}
+
+message RevokeIdentityKeyRequest {
+  // The app's id.
+  string app = 1;
+  string kid = 2;
+}
+
+message RevokeIdentityKeyResponse {
+  IdentityKey identity_key = 1;
+}

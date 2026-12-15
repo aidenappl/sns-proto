@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+
+// EventsService streams an app's events live: deliveries, interactions,
+// outcomes and subscription and device changes. Webhooks receive the same
+// Event; AnalyticsService.ListEvents reads past ones.
+service EventsService {
+  // WatchEvents streams events as they happen, from resume_after when set.
+  // The server ends the stream when the caller's access ends; clients
+  // reconnect with the last event id they saw.
+  rpc WatchEvents(WatchEventsRequest) returns (stream WatchEventsResponse);
+}
+
+// Event is one thing that happened in an app. Exactly one payload is set.
+message Event {
+  // A UUIDv7: sortable, and the cursor for resume_after.
+  string id = 1;
+  // When it happened (on the device, for device-reported events).
+  google.protobuf.Timestamp occurred_at = 2;
+  // When SNS recorded it.
+  google.protobuf.Timestamp received_at = 3;
+  string app_id = 4;
+  // Who and where, when known.
+  string external_id = 5;
+  string device_id = 6;
+  string subscription_id = 7;
+
+  oneof payload {
+    DeliveryEvent delivery = 10;
+    InteractionEvent interaction = 11;
+    OutcomeEvent outcome = 12;
+    SubscriptionEvent subscription = 13;
+    DeviceEvent device = 14;
+  }
+}
+
+// EventType selects payloads when filtering or subscribing.
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_TYPE_DELIVERY = 1;
+  EVENT_TYPE_INTERACTION = 2;
+  EVENT_TYPE_OUTCOME = 3;
+  EVENT_TYPE_SUBSCRIPTION = 4;
+  EVENT_TYPE_DEVICE = 5;
+}
+
+// DeliveryEvent is a provider attempt finishing.
+message DeliveryEvent {
+  string delivery_id = 1;
+  string message_id = 2;
+  DeliveryStatus status = 3;
+  DeliveryOutcome outcome = 4;
+  Provider provider = 5;
+  Platform platform = 6;
+  // The provider's reason string, when it gave one.
+  string provider_reason = 7;
+  int32 attempts = 8;
+}
+
+// InteractionEvent is something that happened to a notification on a device.
+// Devices report them through SdkService.TrackEvents; SNS adds the provider
+// ones itself.
+message InteractionEvent {
+  // A client-generated UUIDv7. Events are deduped by it, so retrying a batch
+  // is safe.
+  string id = 1;
+  InteractionType type = 2;
+  // On the device. Accepted up to 7 days late (offline devices).
+  google.protobuf.Timestamp occurred_at = 3;
+  // From the payload's sns.m and sns.d, so events attribute without lookups.
+  string message_id = 4;
+  string delivery_id = 5;
+  // The button, for an action or a text reply.
+  string action_id = 6;
+}
+
+// InteractionType is a platform-neutral interaction.
+enum InteractionType {
+  INTERACTION_TYPE_UNSPECIFIED = 0;
+  // Server-side: the provider accepted the delivery.
+  INTERACTION_TYPE_PROVIDER_ACCEPTED = 1;
+  // Server-side: the provider rejected the delivery.
+  INTERACTION_TYPE_PROVIDER_REJECTED = 2;
+  // The notification reached the device.
+  INTERACTION_TYPE_RECEIVED = 3;
+  // Shown while the app was in the foreground.
+  INTERACTION_TYPE_PRESENTED_FOREGROUND = 4;
+  INTERACTION_TYPE_OPENED = 5;
+  // A button was tapped (action_id says which).
+  INTERACTION_TYPE_ACTION = 6;
+  INTERACTION_TYPE_DISMISSED = 7;
+  // A text reply was sent. Only the fact: the text never leaves the device.
+  INTERACTION_TYPE_TEXT_REPLY = 8;
+}
+
+// OutcomeEvent is a conversion the app cares about (a purchase, a sign-up),
+// from the SDK or a backend.
+message OutcomeEvent {
+  // A client-generated UUIDv7, used to dedupe retries.
+  string id = 1;
+  // The app's outcome name, e.g. "expense_confirmed".
+  string name = 2;
+  optional double value = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  // The message it is directly attributed to, when the caller knows it.
+  string message_id = 5;
+  // Set by SNS: how the outcome was attributed.
+  Attribution attribution = 6;
+}
+
+// Attribution is how an outcome relates to a message.
+enum Attribution {
+  ATTRIBUTION_UNSPECIFIED = 0;
+  // Within the app's window after opening or actioning a message.
+  ATTRIBUTION_DIRECT = 1;
+  // Within the app's window after receiving a message.
+  ATTRIBUTION_INFLUENCED = 2;
+  ATTRIBUTION_UNATTRIBUTED = 3;
+}
+
+// SubscriptionEvent is a change in a subscription's lifecycle.
+message SubscriptionEvent {
+  SubscriptionEventType type = 1;
+  // The provider's reason, for an invalidation.
+  string reason = 2;
+}
+
+// SubscriptionEventType is a subscription lifecycle change.
+enum SubscriptionEventType {
+  SUBSCRIPTION_EVENT_TYPE_UNSPECIFIED = 0;
+  SUBSCRIPTION_EVENT_TYPE_CREATED = 1;
+  SUBSCRIPTION_EVENT_TYPE_TOKEN_CHANGED = 2;
+  SUBSCRIPTION_EVENT_TYPE_OPTED_IN = 3;
+  SUBSCRIPTION_EVENT_TYPE_OPTED_OUT = 4;
+  SUBSCRIPTION_EVENT_TYPE_INVALIDATED = 5;
+  SUBSCRIPTION_EVENT_TYPE_REACTIVATED = 6;
+  SUBSCRIPTION_EVENT_TYPE_DELETED = 7;
+}
+
+// DeviceEvent is a change on a device.
+message DeviceEvent {
+  DeviceEventType type = 1;
+  // The old and new values, for changes (versions, permission status, the
+  // linked external id).
+  string from = 2;
+  string to = 3;
+}
+
+// DeviceEventType is a device change.
+enum DeviceEventType {
+  DEVICE_EVENT_TYPE_UNSPECIFIED = 0;
+  DEVICE_EVENT_TYPE_FIRST_SEEN = 1;
+  DEVICE_EVENT_TYPE_APP_VERSION_CHANGED = 2;
+  DEVICE_EVENT_TYPE_OS_VERSION_CHANGED = 3;
+  DEVICE_EVENT_TYPE_PERMISSION_CHANGED = 4;
+  DEVICE_EVENT_TYPE_USER_LINKED = 5;
+  DEVICE_EVENT_TYPE_USER_UNLINKED = 6;
+  DEVICE_EVENT_TYPE_REINSTALLED = 7;
+  DEVICE_EVENT_TYPE_LIKELY_UNINSTALLED = 8;
+}
+
+message WatchEventsRequest {
+  // Only these payload types. Empty means all.
+  repeated EventType types = 1;
+  // Only one message's events.
+  string message_id = 2;
+  // Only one user's events.
+  string external_id = 3;
+  // Replay from just after this event id (a reconnect), within raw-event
+  // retention. Empty means only new events.
+  string resume_after = 4;
+}
+
+message WatchEventsResponse {
+  Event event = 1;
+}

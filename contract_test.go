@@ -1,0 +1,116 @@
+package snsproto_test
+
+// Guards for promises the contract makes that buf can't check: Content stays
+// a superset of sns-api v0's REST content, the platform override blocks keep
+// their numbers, and no response ever carries a provider token or private key.
+
+import (
+	"testing"
+
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/reflect/protoregistry"
+
+	snsv1 "github.com/aidenappl/sns-proto/gen/go/sns/v1"
+)
+
+// v0Content lists every JSON key sns-api v0 accepts in "content"
+// (structs/Content.struct.go), per message.
+var v0Content = map[protoreflect.Message][]string{
+	(&snsv1.Content{}).ProtoReflect(): {
+		"title", "subtitle", "body", "url", "media", "actions", "thread_key",
+		"collapse_key", "category", "data", "ttl_seconds", "priority", "kind",
+		"content_available", "badge", "ios",
+	},
+	(&snsv1.Media{}).ProtoReflect():      {"type", "url"},
+	(&snsv1.Action{}).ProtoReflect():     {"id", "title", "type", "url"},
+	(&snsv1.Badge{}).ProtoReflect():      {"set", "increment"},
+	(&snsv1.IosOptions{}).ProtoReflect(): {"interruption_level", "relevance_score", "sound", "summary_arg"},
+	(&snsv1.Target{}).ProtoReflect():     {"external_ids", "subscription_ids"},
+}
+
+func TestContentIsSupersetOfV0(t *testing.T) {
+	for m, keys := range v0Content {
+		fields := m.Descriptor().Fields()
+		for _, k := range keys {
+			f := fields.ByName(protoreflect.Name(k))
+			if f == nil {
+				t.Errorf("%s has no field %q, which sns-api v0 accepts", m.Descriptor().FullName(), k)
+				continue
+			}
+			if f.JSONName() != k && f.TextName() != k {
+				t.Errorf("%s.%s: JSON name %q", m.Descriptor().FullName(), k, f.JSONName())
+			}
+		}
+	}
+}
+
+func TestPlatformOverrideBlocks(t *testing.T) {
+	fields := (&snsv1.Content{}).ProtoReflect().Descriptor().Fields()
+	want := map[protoreflect.FieldNumber]protoreflect.Name{30: "ios", 31: "android", 32: "web"}
+	for num, name := range want {
+		f := fields.ByNumber(num)
+		if f == nil || f.Name() != name || f.Kind() != protoreflect.MessageKind {
+			t.Errorf("Content field %d must be the %s override block", num, name)
+		}
+	}
+	for n := protoreflect.FieldNumber(1); n <= 39; n++ {
+		f := fields.ByNumber(n)
+		if f == nil {
+			continue
+		}
+		if n >= 30 && want[n] == "" {
+			t.Errorf("Content field %d (%s): 33-39 are kept for platform override blocks", n, f.Name())
+		}
+	}
+	reserved := (&snsv1.Content{}).ProtoReflect().Descriptor().ReservedRanges()
+	for i := 0; i < reserved.Len(); i++ {
+		r := reserved.Get(i)
+		if r[0] <= 39 && r[1] > 30 {
+			t.Errorf("Content reserves %d-%d: don't `reserved` platform block numbers, claiming one later fails buf breaking", r[0], r[1]-1)
+		}
+	}
+}
+
+// secretFields may appear in requests only. The two values a response may
+// carry once (a new server key, a new webhook signing secret) are named
+// differently on purpose and listed in AGENTS.md.
+var secretFields = map[protoreflect.Name]bool{"token": true, "private_key_pem": true, "vendor_id": true, "identity_token": true}
+
+func TestResponsesNeverCarryTokensOrKeys(t *testing.T) {
+	var services []protoreflect.ServiceDescriptor
+	protoregistry.GlobalFiles.RangeFilesByPackage("sns.v1", func(fd protoreflect.FileDescriptor) bool {
+		for i := 0; i < fd.Services().Len(); i++ {
+			services = append(services, fd.Services().Get(i))
+		}
+		return true
+	})
+	if len(services) != 10 {
+		t.Fatalf("found %d services in sns.v1, want 10: update this test when adding one", len(services))
+	}
+	for _, s := range services {
+		for i := 0; i < s.Methods().Len(); i++ {
+			m := s.Methods().Get(i)
+			walk(t, m.Output(), string(m.FullName()), map[protoreflect.FullName]bool{})
+		}
+	}
+}
+
+func walk(t *testing.T, md protoreflect.MessageDescriptor, path string, seen map[protoreflect.FullName]bool) {
+	if seen[md.FullName()] {
+		return
+	}
+	seen[md.FullName()] = true
+	for i := 0; i < md.Fields().Len(); i++ {
+		f := md.Fields().Get(i)
+		p := path + "." + string(f.Name())
+		if secretFields[f.Name()] {
+			t.Errorf("%s: responses must never carry %q", p, f.Name())
+		}
+		if f.Message() != nil {
+			walk(t, f.Message(), p, seen)
+		}
+		if f.IsMap() && f.MapValue().Message() != nil {
+			walk(t, f.MapValue().Message(), p, seen)
+		}
+	}
+}

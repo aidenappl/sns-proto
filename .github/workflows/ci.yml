@@ -1,0 +1,84 @@
+name: CI
+
+# The contract is guarded by tooling, not care (APL-624): lint, format,
+# wire-breaking changes against main, and generated Go that matches the protos.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    # GitHub-hosted on purpose: this repo is public, and pull requests from
+    # forks must never run on the estate's self-hosted runners.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # buf breaking reads main from the local git history.
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Set up buf
+        uses: bufbuild/buf-action@v1
+        with:
+          version: 1.76.0
+          setup_only: true
+
+      - name: Lint
+        run: buf lint
+
+      - name: Format
+        run: buf format --diff --exit-code
+
+      - name: Breaking changes against main
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags origin +main:main
+          # Only the very first contract PR finds no protos on main.
+          if git ls-tree -r --name-only main -- proto | grep -q '\.proto$'; then
+            buf breaking --against '.git#branch=main'
+          else
+            echo "main has no contract yet: nothing to break"
+          fi
+
+      - name: Breaking check self-test
+        run: scripts/breaking-selftest.sh
+
+      - name: Generated code is up to date
+        run: |
+          buf generate
+          go mod tidy -diff
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            git diff
+            echo "::error::gen/go is stale: run 'buf generate' and commit"
+            exit 1
+          fi
+
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l .)" || (gofmt -d . && exit 1)
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...

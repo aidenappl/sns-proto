@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+import "sns/v1/devices.proto";
+
+// SubscriptionsService manages push channels from a server backend (an
+// app-scoped `sns_` key). Devices running the SNS SDK use SdkService instead.
+// Tokens go in and never come back out: no response carries a token.
+service SubscriptionsService {
+  // RegisterSubscription registers a push token, or updates the subscription
+  // that already has it.
+  rpc RegisterSubscription(RegisterSubscriptionRequest) returns (RegisterSubscriptionResponse);
+  // BatchRegisterSubscriptions registers up to 1,000 tokens (backfills).
+  rpc BatchRegisterSubscriptions(BatchRegisterSubscriptionsRequest) returns (BatchRegisterSubscriptionsResponse);
+  // GetSubscription looks a subscription up by id or token.
+  rpc GetSubscription(GetSubscriptionRequest) returns (GetSubscriptionResponse);
+  // ListSubscriptions lists the app's subscriptions, optionally one user's.
+  rpc ListSubscriptions(ListSubscriptionsRequest) returns (ListSubscriptionsResponse);
+  // DeleteSubscription removes a subscription (for example on logout).
+  rpc DeleteSubscription(DeleteSubscriptionRequest) returns (DeleteSubscriptionResponse);
+}
+
+// Subscription is a push channel on a device. It never carries the token.
+message Subscription {
+  string id = 1;
+  // The owning user; empty when the subscription has none.
+  string external_id = 2;
+  // The device it belongs to, once SNS knows it.
+  string device_id = 3;
+  Platform platform = 4;
+  Provider provider = 5;
+  TokenKind token_kind = 6;
+  // Unspecified until SNS learns it.
+  Environment environment = 7;
+  PayloadFormat payload_format = 8;
+  SubscriptionStatus status = 9;
+  // The app-level opt-in (separate from the OS permission).
+  bool opted_in = 10;
+  Source source = 11;
+  // Why the provider rejected the token, when status is invalid.
+  string invalid_reason = 12;
+  google.protobuf.Timestamp registered_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message RegisterSubscriptionRequest {
+  // The provider token. Never returned.
+  string token = 1;
+  // Unspecified means iOS.
+  Platform platform = 2;
+  // The app's user id. Unset leaves the owner unchanged.
+  optional string external_id = 3;
+  // Unspecified when unknown: SNS tries production, then sandbox once.
+  Environment environment = 4;
+  // Unspecified means the app's default.
+  PayloadFormat payload_format = 5;
+  // Unset leaves it unchanged (true for a new subscription).
+  optional bool opted_in = 6;
+  // The SDK's per-install id (a Keychain UUID on iOS), linking the
+  // subscription to its device.
+  string install_id = 7;
+  DeviceInfo device = 8;
+  // Unspecified means the platform's usual kind (an APNs device token).
+  TokenKind token_kind = 9;
+}
+
+message RegisterSubscriptionResponse {
+  Subscription subscription = 1;
+}
+
+message BatchRegisterSubscriptionsRequest {
+  // At most 1,000.
+  repeated RegisterSubscriptionRequest subscriptions = 1;
+}
+
+message BatchRegisterSubscriptionsResponse {
+  // How many registered.
+  int32 registered = 1;
+  // The ones that didn't, by index into the request.
+  repeated BatchRegisterFailure failed = 2;
+}
+
+// BatchRegisterFailure is one registration a batch refused.
+message BatchRegisterFailure {
+  int32 index = 1;
+  string error = 2;
+}
+
+message GetSubscriptionRequest {
+  oneof lookup {
+    string id = 1;
+    // Look up by provider token.
+    string token = 2;
+  }
+}
+
+message GetSubscriptionResponse {
+  Subscription subscription = 1;
+}
+
+message ListSubscriptionsRequest {
+  // Only this user's subscriptions.
+  string external_id = 1;
+  // Unspecified means all.
+  SubscriptionStatus status = 2;
+  // Unspecified means all.
+  Platform platform = 3;
+  // At most 100; 0 means the server default.
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message ListSubscriptionsResponse {
+  repeated Subscription subscriptions = 1;
+  string next_page_token = 2;
+}
+
+message DeleteSubscriptionRequest {
+  oneof lookup {
+    string id = 1;
+    string token = 2;
+  }
+}
+
+message DeleteSubscriptionResponse {}

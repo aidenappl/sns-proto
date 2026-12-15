@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "sns/v1/events.proto";
+
+// AnalyticsService reads an app's funnels, trends and raw events. Every funnel
+// reports its tracking coverage, so recipients without the SNS SDK read as
+// "not tracked", never as "0 % opened".
+service AnalyticsService {
+  // GetMessageFunnel returns one message's funnel: targeted, accepted,
+  // received, opened, actions per button, outcomes and time to open.
+  rpc GetMessageFunnel(GetMessageFunnelRequest) returns (GetMessageFunnelResponse);
+  // GetAppStats returns the app's trends over a time range.
+  rpc GetAppStats(GetAppStatsRequest) returns (GetAppStatsResponse);
+  // ListEvents reads past events (within raw-event retention), newest first:
+  // a user's, device's or message's timeline.
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+}
+
+// MessageFunnel is one message's funnel. Device-reported stages (received,
+// opened, actions, dismissed) count tracked recipients only.
+message MessageFunnel {
+  string message_id = 1;
+  int64 targeted = 2;
+  // The provider accepted the delivery.
+  int64 accepted = 3;
+  int64 received = 4;
+  int64 opened = 5;
+  int64 dismissed = 6;
+  repeated ActionCount actions = 7;
+  repeated OutcomeSummary outcomes = 8;
+  // Among tracked recipients that opened.
+  google.protobuf.Duration time_to_open_p50 = 9;
+  google.protobuf.Duration time_to_open_p90 = 10;
+  TrackingCoverage coverage = 11;
+}
+
+// ActionCount counts taps on one button.
+message ActionCount {
+  string action_id = 1;
+  int64 count = 2;
+}
+
+// OutcomeSummary totals one outcome name by attribution.
+message OutcomeSummary {
+  string name = 1;
+  Attribution attribution = 2;
+  int64 count = 3;
+  double value_sum = 4;
+}
+
+// TrackingCoverage says how many recipients report device-side events.
+message TrackingCoverage {
+  // Recipients on an SDK that reports interactions.
+  int64 tracked = 1;
+  // Recipients with provider-level tracking only.
+  int64 untracked = 2;
+}
+
+message GetMessageFunnelRequest {
+  string message_id = 1;
+}
+
+message GetMessageFunnelResponse {
+  MessageFunnel funnel = 1;
+}
+
+// Granularity is the width of a stats bucket.
+enum Granularity {
+  GRANULARITY_UNSPECIFIED = 0;
+  GRANULARITY_HOUR = 1;
+  GRANULARITY_DAY = 2;
+  GRANULARITY_WEEK = 3;
+  GRANULARITY_MONTH = 4;
+}
+
+message GetAppStatsRequest {
+  google.protobuf.Timestamp start_time = 1;
+  google.protobuf.Timestamp end_time = 2;
+  // Unspecified means day.
+  Granularity granularity = 3;
+}
+
+message GetAppStatsResponse {
+  repeated AppStatsBucket buckets = 1;
+}
+
+// AppStatsBucket is one time bucket of app trends.
+message AppStatsBucket {
+  google.protobuf.Timestamp start_time = 1;
+  int64 new_devices = 2;
+  int64 active_devices = 3;
+  int64 new_subscriptions = 4;
+  int64 invalidated_subscriptions = 5;
+  // Devices that granted permission when asked, over devices asked.
+  double permission_grant_rate = 6;
+  int64 messages = 7;
+  int64 deliveries = 8;
+  int64 opens = 9;
+}
+
+message ListEventsRequest {
+  // Only these payload types. Empty means all.
+  repeated EventType types = 1;
+  string external_id = 2;
+  string device_id = 3;
+  string message_id = 4;
+  google.protobuf.Timestamp start_time = 5;
+  google.protobuf.Timestamp end_time = 6;
+  // At most 500; 0 means the server default.
+  int32 page_size = 7;
+  string page_token = 8;
+}
+
+message ListEventsResponse {
+  repeated Event events = 1;
+  string next_page_token = 2;
+}

@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+import "sns/v1/content.proto";
+
+// MessagesService sends messages and reports their deliveries. It is called by
+// server backends with an app-scoped `sns_` key: the app is the key's app.
+service MessagesService {
+  // SendMessage validates a message, resolves its recipients and queues one
+  // delivery per subscription. Replaying an idempotency key returns the first
+  // send's result with duplicate set.
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  // GetMessage returns a message with its delivery counts.
+  rpc GetMessage(GetMessageRequest) returns (GetMessageResponse);
+  // ListMessages lists the app's messages, newest first.
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+  // ListDeliveries lists a message's deliveries, one per subscription.
+  rpc ListDeliveries(ListDeliveriesRequest) returns (ListDeliveriesResponse);
+}
+
+// Target selects recipients. Exactly one list is set, with at most 10,000 ids.
+message Target {
+  // The app's own user ids.
+  repeated string external_ids = 1;
+  // SNS subscription ids.
+  repeated string subscription_ids = 2;
+}
+
+message SendMessageRequest {
+  Target target = 1;
+  Content content = 2;
+  // Makes the send safe to retry: the same key returns the first result.
+  string idempotency_key = 3;
+  // Only deliver to subscriptions on these platforms. Empty means all.
+  repeated Platform platforms = 4;
+}
+
+message SendMessageResponse {
+  // The message id.
+  string id = 1;
+  // How many deliveries were queued.
+  int32 recipients = 2;
+  // How many targeted users have no active subscription.
+  int32 external_ids_without_subscriptions = 3;
+  // True when the idempotency key was already used.
+  bool duplicate = 4;
+}
+
+// Message is a sent message.
+message Message {
+  string id = 1;
+  Content content = 2;
+  int32 recipients = 3;
+  // Deliveries by status.
+  DeliveryCounts counts = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // Deliveries still queued at this time expire.
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// DeliveryCounts counts a message's deliveries by status.
+message DeliveryCounts {
+  int32 queued = 1;
+  int32 sending = 2;
+  int32 sent = 3;
+  int32 failed = 4;
+}
+
+// Delivery is one message to one subscription.
+message Delivery {
+  string id = 1;
+  string message_id = 2;
+  string subscription_id = 3;
+  DeliveryStatus status = 4;
+  // The last attempt's outcome; unspecified until an attempt finishes.
+  DeliveryOutcome outcome = 5;
+  int32 attempts = 6;
+  Provider provider = 7;
+  // The environment the delivery went to.
+  Environment environment = 8;
+  // The provider's status code (an HTTP status for APNs), if it answered.
+  optional int32 provider_status = 9;
+  // The provider's reason string, e.g. APNs's "BadDeviceToken".
+  string provider_reason = 10;
+  // The provider's id for the delivery (apns-id), if it gave one.
+  string provider_message_id = 11;
+  google.protobuf.Timestamp sent_at = 12;
+}
+
+message GetMessageRequest {
+  string id = 1;
+}
+
+message GetMessageResponse {
+  Message message = 1;
+}
+
+message ListMessagesRequest {
+  // At most 100; 0 means the server default.
+  int32 page_size = 1;
+  // From a previous response's next_page_token.
+  string page_token = 2;
+}
+
+message ListMessagesResponse {
+  repeated Message messages = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message ListDeliveriesRequest {
+  string message_id = 1;
+  // Only deliveries with this status. Unspecified means all.
+  DeliveryStatus status = 2;
+  // At most 100; 0 means the server default.
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListDeliveriesResponse {
+  repeated Delivery deliveries = 1;
+  string next_page_token = 2;
+}
