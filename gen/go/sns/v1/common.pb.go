@@ -591,6 +591,143 @@ func (DeliveryOutcome) EnumDescriptor() ([]byte, []int) {
 	return file_sns_v1_common_proto_rawDescGZIP(), []int{9}
 }
 
+// OrgRole is an account's role in one org. Each role includes everything the
+// roles below it may do. A platform admin is not a role: see
+// Account.platform_admin.
+type OrgRole int32
+
+const (
+	OrgRole_ORG_ROLE_UNSPECIFIED OrgRole = 0
+	// Everything in the org, including granting and removing owner.
+	OrgRole_ORG_ROLE_OWNER OrgRole = 1
+	// Everything but granting or removing owner.
+	OrgRole_ORG_ROLE_ADMIN OrgRole = 2
+	// Reads, sends, and changes apps (platforms, credentials, server keys).
+	OrgRole_ORG_ROLE_DEVELOPER OrgRole = 3
+	// Reads and sends.
+	OrgRole_ORG_ROLE_SENDER OrgRole = 4
+	// Reads.
+	OrgRole_ORG_ROLE_VIEWER OrgRole = 5
+)
+
+// Enum value maps for OrgRole.
+var (
+	OrgRole_name = map[int32]string{
+		0: "ORG_ROLE_UNSPECIFIED",
+		1: "ORG_ROLE_OWNER",
+		2: "ORG_ROLE_ADMIN",
+		3: "ORG_ROLE_DEVELOPER",
+		4: "ORG_ROLE_SENDER",
+		5: "ORG_ROLE_VIEWER",
+	}
+	OrgRole_value = map[string]int32{
+		"ORG_ROLE_UNSPECIFIED": 0,
+		"ORG_ROLE_OWNER":       1,
+		"ORG_ROLE_ADMIN":       2,
+		"ORG_ROLE_DEVELOPER":   3,
+		"ORG_ROLE_SENDER":      4,
+		"ORG_ROLE_VIEWER":      5,
+	}
+)
+
+func (x OrgRole) Enum() *OrgRole {
+	p := new(OrgRole)
+	*p = x
+	return p
+}
+
+func (x OrgRole) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrgRole) Descriptor() protoreflect.EnumDescriptor {
+	return file_sns_v1_common_proto_enumTypes[10].Descriptor()
+}
+
+func (OrgRole) Type() protoreflect.EnumType {
+	return &file_sns_v1_common_proto_enumTypes[10]
+}
+
+func (x OrgRole) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrgRole.Descriptor instead.
+func (OrgRole) EnumDescriptor() ([]byte, []int) {
+	return file_sns_v1_common_proto_rawDescGZIP(), []int{10}
+}
+
+// OrgPermission is one thing a caller may do in an org: what its role allows,
+// narrowed by its personal token's scopes.
+type OrgPermission int32
+
+const (
+	OrgPermission_ORG_PERMISSION_UNSPECIFIED OrgPermission = 0
+	// Reads anything in the org: apps, keys (never secrets), subscriptions,
+	// messages.
+	OrgPermission_ORG_PERMISSION_READ OrgPermission = 1
+	// Sends to at most 10 subscriptions named by id. REST: "send:test".
+	OrgPermission_ORG_PERMISSION_SEND_TEST OrgPermission = 2
+	// Sends to any target.
+	OrgPermission_ORG_PERMISSION_SEND OrgPermission = 3
+	// Changes an app: platforms, credentials, server keys, subscriptions and
+	// users.
+	OrgPermission_ORG_PERMISSION_MANAGE_APP OrgPermission = 4
+	// Creates apps and manages members, invites and the audit log.
+	OrgPermission_ORG_PERMISSION_MANAGE_ORG OrgPermission = 5
+	// Grants or removes the owner role.
+	OrgPermission_ORG_PERMISSION_MANAGE_OWNERS OrgPermission = 6
+)
+
+// Enum value maps for OrgPermission.
+var (
+	OrgPermission_name = map[int32]string{
+		0: "ORG_PERMISSION_UNSPECIFIED",
+		1: "ORG_PERMISSION_READ",
+		2: "ORG_PERMISSION_SEND_TEST",
+		3: "ORG_PERMISSION_SEND",
+		4: "ORG_PERMISSION_MANAGE_APP",
+		5: "ORG_PERMISSION_MANAGE_ORG",
+		6: "ORG_PERMISSION_MANAGE_OWNERS",
+	}
+	OrgPermission_value = map[string]int32{
+		"ORG_PERMISSION_UNSPECIFIED":   0,
+		"ORG_PERMISSION_READ":          1,
+		"ORG_PERMISSION_SEND_TEST":     2,
+		"ORG_PERMISSION_SEND":          3,
+		"ORG_PERMISSION_MANAGE_APP":    4,
+		"ORG_PERMISSION_MANAGE_ORG":    5,
+		"ORG_PERMISSION_MANAGE_OWNERS": 6,
+	}
+)
+
+func (x OrgPermission) Enum() *OrgPermission {
+	p := new(OrgPermission)
+	*p = x
+	return p
+}
+
+func (x OrgPermission) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrgPermission) Descriptor() protoreflect.EnumDescriptor {
+	return file_sns_v1_common_proto_enumTypes[11].Descriptor()
+}
+
+func (OrgPermission) Type() protoreflect.EnumType {
+	return &file_sns_v1_common_proto_enumTypes[11]
+}
+
+func (x OrgPermission) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrgPermission.Descriptor instead.
+func (OrgPermission) EnumDescriptor() ([]byte, []int) {
+	return file_sns_v1_common_proto_rawDescGZIP(), []int{11}
+}
+
 var File_sns_v1_common_proto protoreflect.FileDescriptor
 
 const file_sns_v1_common_proto_rawDesc = "" +
@@ -654,7 +791,22 @@ const file_sns_v1_common_proto_rawDesc = "" +
 	"\x1eDELIVERY_OUTCOME_PAYLOAD_ERROR\x10\x04\x12\x1a\n" +
 	"\x16DELIVERY_OUTCOME_RETRY\x10\x05\x12\x1c\n" +
 	"\x18DELIVERY_OUTCOME_EXPIRED\x10\x06\x12\"\n" +
-	"\x1eDELIVERY_OUTCOME_NO_CREDENTIAL\x10\aB\x86\x01\n" +
+	"\x1eDELIVERY_OUTCOME_NO_CREDENTIAL\x10\a*\x8d\x01\n" +
+	"\aOrgRole\x12\x18\n" +
+	"\x14ORG_ROLE_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eORG_ROLE_OWNER\x10\x01\x12\x12\n" +
+	"\x0eORG_ROLE_ADMIN\x10\x02\x12\x16\n" +
+	"\x12ORG_ROLE_DEVELOPER\x10\x03\x12\x13\n" +
+	"\x0fORG_ROLE_SENDER\x10\x04\x12\x13\n" +
+	"\x0fORG_ROLE_VIEWER\x10\x05*\xdf\x01\n" +
+	"\rOrgPermission\x12\x1e\n" +
+	"\x1aORG_PERMISSION_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13ORG_PERMISSION_READ\x10\x01\x12\x1c\n" +
+	"\x18ORG_PERMISSION_SEND_TEST\x10\x02\x12\x17\n" +
+	"\x13ORG_PERMISSION_SEND\x10\x03\x12\x1d\n" +
+	"\x19ORG_PERMISSION_MANAGE_APP\x10\x04\x12\x1d\n" +
+	"\x19ORG_PERMISSION_MANAGE_ORG\x10\x05\x12 \n" +
+	"\x1cORG_PERMISSION_MANAGE_OWNERS\x10\x06B\x86\x01\n" +
 	"\n" +
 	"com.sns.v1B\vCommonProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
 
@@ -670,7 +822,7 @@ func file_sns_v1_common_proto_rawDescGZIP() []byte {
 	return file_sns_v1_common_proto_rawDescData
 }
 
-var file_sns_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_sns_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
 var file_sns_v1_common_proto_goTypes = []any{
 	(Platform)(0),           // 0: sns.v1.Platform
 	(Provider)(0),           // 1: sns.v1.Provider
@@ -682,6 +834,8 @@ var file_sns_v1_common_proto_goTypes = []any{
 	(PermissionStatus)(0),   // 7: sns.v1.PermissionStatus
 	(DeliveryStatus)(0),     // 8: sns.v1.DeliveryStatus
 	(DeliveryOutcome)(0),    // 9: sns.v1.DeliveryOutcome
+	(OrgRole)(0),            // 10: sns.v1.OrgRole
+	(OrgPermission)(0),      // 11: sns.v1.OrgPermission
 }
 var file_sns_v1_common_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -701,7 +855,7 @@ func file_sns_v1_common_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_common_proto_rawDesc), len(file_sns_v1_common_proto_rawDesc)),
-			NumEnums:      10,
+			NumEnums:      12,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,

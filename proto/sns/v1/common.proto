@@ -114,3 +114,40 @@ enum DeliveryOutcome {
   DELIVERY_OUTCOME_EXPIRED = 6;
   DELIVERY_OUTCOME_NO_CREDENTIAL = 7;
 }
+
+// OrgRole is an account's role in one org. Each role includes everything the
+// roles below it may do. A platform admin is not a role: see
+// Account.platform_admin.
+enum OrgRole {
+  ORG_ROLE_UNSPECIFIED = 0;
+  // Everything in the org, including granting and removing owner.
+  ORG_ROLE_OWNER = 1;
+  // Everything but granting or removing owner.
+  ORG_ROLE_ADMIN = 2;
+  // Reads, sends, and changes apps (platforms, credentials, server keys).
+  ORG_ROLE_DEVELOPER = 3;
+  // Reads and sends.
+  ORG_ROLE_SENDER = 4;
+  // Reads.
+  ORG_ROLE_VIEWER = 5;
+}
+
+// OrgPermission is one thing a caller may do in an org: what its role allows,
+// narrowed by its personal token's scopes.
+enum OrgPermission {
+  ORG_PERMISSION_UNSPECIFIED = 0;
+  // Reads anything in the org: apps, keys (never secrets), subscriptions,
+  // messages.
+  ORG_PERMISSION_READ = 1;
+  // Sends to at most 10 subscriptions named by id. REST: "send:test".
+  ORG_PERMISSION_SEND_TEST = 2;
+  // Sends to any target.
+  ORG_PERMISSION_SEND = 3;
+  // Changes an app: platforms, credentials, server keys, subscriptions and
+  // users.
+  ORG_PERMISSION_MANAGE_APP = 4;
+  // Creates apps and manages members, invites and the audit log.
+  ORG_PERMISSION_MANAGE_ORG = 5;
+  // Grants or removes the owner role.
+  ORG_PERMISSION_MANAGE_OWNERS = 6;
+}
