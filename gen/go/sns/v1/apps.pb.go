@@ -86,8 +86,11 @@ type App struct {
 	DefaultPayloadFormat PayloadFormat          `protobuf:"varint,5,opt,name=default_payload_format,json=defaultPayloadFormat,proto3,enum=sns.v1.PayloadFormat" json:"default_payload_format,omitempty"`
 	Platforms            []*AppPlatform         `protobuf:"bytes,6,rep,name=platforms,proto3" json:"platforms,omitempty"`
 	CreatedAt            *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The browser origins allowed to call SdkService for this app (CORS), e.g.
+	// "https://app.example.com". Empty means native apps only.
+	SdkOrigins    []string `protobuf:"bytes,8,rep,name=sdk_origins,json=sdkOrigins,proto3" json:"sdk_origins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *App) Reset() {
@@ -169,6 +172,60 @@ func (x *App) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *App) GetSdkOrigins() []string {
+	if x != nil {
+		return x.SdkOrigins
+	}
+	return nil
+}
+
+// AllowedOrigins is a list of exact browser origins: scheme, host and an
+// optional port, with no path. https only, except http://localhost and
+// http://127.0.0.1 for development.
+type AllowedOrigins struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Origins       []string               `protobuf:"bytes,1,rep,name=origins,proto3" json:"origins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AllowedOrigins) Reset() {
+	*x = AllowedOrigins{}
+	mi := &file_sns_v1_apps_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AllowedOrigins) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AllowedOrigins) ProtoMessage() {}
+
+func (x *AllowedOrigins) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_apps_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AllowedOrigins.ProtoReflect.Descriptor instead.
+func (*AllowedOrigins) Descriptor() ([]byte, []int) {
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AllowedOrigins) GetOrigins() []string {
+	if x != nil {
+		return x.Origins
+	}
+	return nil
+}
+
 // AppPlatform is one platform's config. Exactly one config is set, matching
 // platform.
 type AppPlatform struct {
@@ -185,7 +242,7 @@ type AppPlatform struct {
 
 func (x *AppPlatform) Reset() {
 	*x = AppPlatform{}
-	mi := &file_sns_v1_apps_proto_msgTypes[1]
+	mi := &file_sns_v1_apps_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -197,7 +254,7 @@ func (x *AppPlatform) String() string {
 func (*AppPlatform) ProtoMessage() {}
 
 func (x *AppPlatform) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[1]
+	mi := &file_sns_v1_apps_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -210,7 +267,7 @@ func (x *AppPlatform) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppPlatform.ProtoReflect.Descriptor instead.
 func (*AppPlatform) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{1}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *AppPlatform) GetPlatform() Platform {
@@ -265,7 +322,7 @@ type ApnsConfig struct {
 
 func (x *ApnsConfig) Reset() {
 	*x = ApnsConfig{}
-	mi := &file_sns_v1_apps_proto_msgTypes[2]
+	mi := &file_sns_v1_apps_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -277,7 +334,7 @@ func (x *ApnsConfig) String() string {
 func (*ApnsConfig) ProtoMessage() {}
 
 func (x *ApnsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[2]
+	mi := &file_sns_v1_apps_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -290,7 +347,7 @@ func (x *ApnsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApnsConfig.ProtoReflect.Descriptor instead.
 func (*ApnsConfig) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{2}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ApnsConfig) GetTopic() string {
@@ -322,7 +379,7 @@ type Credential struct {
 
 func (x *Credential) Reset() {
 	*x = Credential{}
-	mi := &file_sns_v1_apps_proto_msgTypes[3]
+	mi := &file_sns_v1_apps_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -334,7 +391,7 @@ func (x *Credential) String() string {
 func (*Credential) ProtoMessage() {}
 
 func (x *Credential) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[3]
+	mi := &file_sns_v1_apps_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -347,7 +404,7 @@ func (x *Credential) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Credential.ProtoReflect.Descriptor instead.
 func (*Credential) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{3}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Credential) GetId() string {
@@ -437,7 +494,7 @@ type ApnsTokenKeyInfo struct {
 
 func (x *ApnsTokenKeyInfo) Reset() {
 	*x = ApnsTokenKeyInfo{}
-	mi := &file_sns_v1_apps_proto_msgTypes[4]
+	mi := &file_sns_v1_apps_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -449,7 +506,7 @@ func (x *ApnsTokenKeyInfo) String() string {
 func (*ApnsTokenKeyInfo) ProtoMessage() {}
 
 func (x *ApnsTokenKeyInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[4]
+	mi := &file_sns_v1_apps_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -462,7 +519,7 @@ func (x *ApnsTokenKeyInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApnsTokenKeyInfo.ProtoReflect.Descriptor instead.
 func (*ApnsTokenKeyInfo) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{4}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ApnsTokenKeyInfo) GetKeyId() string {
@@ -501,7 +558,7 @@ type ApnsTokenKey struct {
 
 func (x *ApnsTokenKey) Reset() {
 	*x = ApnsTokenKey{}
-	mi := &file_sns_v1_apps_proto_msgTypes[5]
+	mi := &file_sns_v1_apps_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -513,7 +570,7 @@ func (x *ApnsTokenKey) String() string {
 func (*ApnsTokenKey) ProtoMessage() {}
 
 func (x *ApnsTokenKey) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[5]
+	mi := &file_sns_v1_apps_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -526,7 +583,7 @@ func (x *ApnsTokenKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApnsTokenKey.ProtoReflect.Descriptor instead.
 func (*ApnsTokenKey) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{5}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ApnsTokenKey) GetKeyId() string {
@@ -573,7 +630,7 @@ type ApiKey struct {
 
 func (x *ApiKey) Reset() {
 	*x = ApiKey{}
-	mi := &file_sns_v1_apps_proto_msgTypes[6]
+	mi := &file_sns_v1_apps_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -585,7 +642,7 @@ func (x *ApiKey) String() string {
 func (*ApiKey) ProtoMessage() {}
 
 func (x *ApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[6]
+	mi := &file_sns_v1_apps_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -598,7 +655,7 @@ func (x *ApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKey.ProtoReflect.Descriptor instead.
 func (*ApiKey) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{6}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ApiKey) GetId() string {
@@ -657,7 +714,7 @@ type IdentityKey struct {
 
 func (x *IdentityKey) Reset() {
 	*x = IdentityKey{}
-	mi := &file_sns_v1_apps_proto_msgTypes[7]
+	mi := &file_sns_v1_apps_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -669,7 +726,7 @@ func (x *IdentityKey) String() string {
 func (*IdentityKey) ProtoMessage() {}
 
 func (x *IdentityKey) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[7]
+	mi := &file_sns_v1_apps_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +739,7 @@ func (x *IdentityKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IdentityKey.ProtoReflect.Descriptor instead.
 func (*IdentityKey) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{7}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *IdentityKey) GetKid() string {
@@ -728,7 +785,7 @@ type CreateAppRequest struct {
 
 func (x *CreateAppRequest) Reset() {
 	*x = CreateAppRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[8]
+	mi := &file_sns_v1_apps_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -740,7 +797,7 @@ func (x *CreateAppRequest) String() string {
 func (*CreateAppRequest) ProtoMessage() {}
 
 func (x *CreateAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[8]
+	mi := &file_sns_v1_apps_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -753,7 +810,7 @@ func (x *CreateAppRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAppRequest.ProtoReflect.Descriptor instead.
 func (*CreateAppRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{8}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreateAppRequest) GetOrg() string {
@@ -800,7 +857,7 @@ type CreateAppResponse struct {
 
 func (x *CreateAppResponse) Reset() {
 	*x = CreateAppResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[9]
+	mi := &file_sns_v1_apps_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -812,7 +869,7 @@ func (x *CreateAppResponse) String() string {
 func (*CreateAppResponse) ProtoMessage() {}
 
 func (x *CreateAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[9]
+	mi := &file_sns_v1_apps_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -825,7 +882,7 @@ func (x *CreateAppResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAppResponse.ProtoReflect.Descriptor instead.
 func (*CreateAppResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{9}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateAppResponse) GetApp() *App {
@@ -847,7 +904,7 @@ type GetAppRequest struct {
 
 func (x *GetAppRequest) Reset() {
 	*x = GetAppRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[10]
+	mi := &file_sns_v1_apps_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -859,7 +916,7 @@ func (x *GetAppRequest) String() string {
 func (*GetAppRequest) ProtoMessage() {}
 
 func (x *GetAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[10]
+	mi := &file_sns_v1_apps_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -872,7 +929,7 @@ func (x *GetAppRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAppRequest.ProtoReflect.Descriptor instead.
 func (*GetAppRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{10}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetAppRequest) GetApp() string {
@@ -900,7 +957,7 @@ type GetAppResponse struct {
 
 func (x *GetAppResponse) Reset() {
 	*x = GetAppResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[11]
+	mi := &file_sns_v1_apps_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -912,7 +969,7 @@ func (x *GetAppResponse) String() string {
 func (*GetAppResponse) ProtoMessage() {}
 
 func (x *GetAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[11]
+	mi := &file_sns_v1_apps_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -925,7 +982,7 @@ func (x *GetAppResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAppResponse.ProtoReflect.Descriptor instead.
 func (*GetAppResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{11}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetAppResponse) GetApp() *App {
@@ -955,7 +1012,7 @@ type ListAppsRequest struct {
 
 func (x *ListAppsRequest) Reset() {
 	*x = ListAppsRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[12]
+	mi := &file_sns_v1_apps_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -967,7 +1024,7 @@ func (x *ListAppsRequest) String() string {
 func (*ListAppsRequest) ProtoMessage() {}
 
 func (x *ListAppsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[12]
+	mi := &file_sns_v1_apps_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -980,7 +1037,7 @@ func (x *ListAppsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppsRequest.ProtoReflect.Descriptor instead.
 func (*ListAppsRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{12}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListAppsRequest) GetOrg() string {
@@ -1014,7 +1071,7 @@ type ListAppsResponse struct {
 
 func (x *ListAppsResponse) Reset() {
 	*x = ListAppsResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[13]
+	mi := &file_sns_v1_apps_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1026,7 +1083,7 @@ func (x *ListAppsResponse) String() string {
 func (*ListAppsResponse) ProtoMessage() {}
 
 func (x *ListAppsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[13]
+	mi := &file_sns_v1_apps_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1039,7 +1096,7 @@ func (x *ListAppsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppsResponse.ProtoReflect.Descriptor instead.
 func (*ListAppsResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{13}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListAppsResponse) GetApps() []*App {
@@ -1064,13 +1121,16 @@ type UpdateAppRequest struct {
 	Name *string `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	// Unspecified leaves it unchanged.
 	DefaultPayloadFormat PayloadFormat `protobuf:"varint,3,opt,name=default_payload_format,json=defaultPayloadFormat,proto3,enum=sns.v1.PayloadFormat" json:"default_payload_format,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Unset leaves them unchanged; set replaces them (an empty list allows no
+	// browser origin).
+	SdkOrigins    *AllowedOrigins `protobuf:"bytes,4,opt,name=sdk_origins,json=sdkOrigins,proto3" json:"sdk_origins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateAppRequest) Reset() {
 	*x = UpdateAppRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[14]
+	mi := &file_sns_v1_apps_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1082,7 +1142,7 @@ func (x *UpdateAppRequest) String() string {
 func (*UpdateAppRequest) ProtoMessage() {}
 
 func (x *UpdateAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[14]
+	mi := &file_sns_v1_apps_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1095,7 +1155,7 @@ func (x *UpdateAppRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAppRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAppRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{14}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateAppRequest) GetApp() string {
@@ -1119,6 +1179,13 @@ func (x *UpdateAppRequest) GetDefaultPayloadFormat() PayloadFormat {
 	return PayloadFormat_PAYLOAD_FORMAT_UNSPECIFIED
 }
 
+func (x *UpdateAppRequest) GetSdkOrigins() *AllowedOrigins {
+	if x != nil {
+		return x.SdkOrigins
+	}
+	return nil
+}
+
 type UpdateAppResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	App           *App                   `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
@@ -1128,7 +1195,7 @@ type UpdateAppResponse struct {
 
 func (x *UpdateAppResponse) Reset() {
 	*x = UpdateAppResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[15]
+	mi := &file_sns_v1_apps_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1207,7 @@ func (x *UpdateAppResponse) String() string {
 func (*UpdateAppResponse) ProtoMessage() {}
 
 func (x *UpdateAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[15]
+	mi := &file_sns_v1_apps_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1220,7 @@ func (x *UpdateAppResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAppResponse.ProtoReflect.Descriptor instead.
 func (*UpdateAppResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{15}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateAppResponse) GetApp() *App {
@@ -1174,7 +1241,7 @@ type SetAppPlatformRequest struct {
 
 func (x *SetAppPlatformRequest) Reset() {
 	*x = SetAppPlatformRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[16]
+	mi := &file_sns_v1_apps_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1186,7 +1253,7 @@ func (x *SetAppPlatformRequest) String() string {
 func (*SetAppPlatformRequest) ProtoMessage() {}
 
 func (x *SetAppPlatformRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[16]
+	mi := &file_sns_v1_apps_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1199,7 +1266,7 @@ func (x *SetAppPlatformRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAppPlatformRequest.ProtoReflect.Descriptor instead.
 func (*SetAppPlatformRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{16}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SetAppPlatformRequest) GetApp() string {
@@ -1225,7 +1292,7 @@ type SetAppPlatformResponse struct {
 
 func (x *SetAppPlatformResponse) Reset() {
 	*x = SetAppPlatformResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[17]
+	mi := &file_sns_v1_apps_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1237,7 +1304,7 @@ func (x *SetAppPlatformResponse) String() string {
 func (*SetAppPlatformResponse) ProtoMessage() {}
 
 func (x *SetAppPlatformResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[17]
+	mi := &file_sns_v1_apps_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1250,7 +1317,7 @@ func (x *SetAppPlatformResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAppPlatformResponse.ProtoReflect.Descriptor instead.
 func (*SetAppPlatformResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{17}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SetAppPlatformResponse) GetApp() *App {
@@ -1276,7 +1343,7 @@ type CreateCredentialRequest struct {
 
 func (x *CreateCredentialRequest) Reset() {
 	*x = CreateCredentialRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[18]
+	mi := &file_sns_v1_apps_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1288,7 +1355,7 @@ func (x *CreateCredentialRequest) String() string {
 func (*CreateCredentialRequest) ProtoMessage() {}
 
 func (x *CreateCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[18]
+	mi := &file_sns_v1_apps_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1301,7 +1368,7 @@ func (x *CreateCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCredentialRequest.ProtoReflect.Descriptor instead.
 func (*CreateCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{18}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CreateCredentialRequest) GetApp() string {
@@ -1353,7 +1420,7 @@ type CreateCredentialResponse struct {
 
 func (x *CreateCredentialResponse) Reset() {
 	*x = CreateCredentialResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[19]
+	mi := &file_sns_v1_apps_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1365,7 +1432,7 @@ func (x *CreateCredentialResponse) String() string {
 func (*CreateCredentialResponse) ProtoMessage() {}
 
 func (x *CreateCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[19]
+	mi := &file_sns_v1_apps_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1378,7 +1445,7 @@ func (x *CreateCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCredentialResponse.ProtoReflect.Descriptor instead.
 func (*CreateCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{19}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateCredentialResponse) GetCredential() *Credential {
@@ -1398,7 +1465,7 @@ type ListCredentialsRequest struct {
 
 func (x *ListCredentialsRequest) Reset() {
 	*x = ListCredentialsRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[20]
+	mi := &file_sns_v1_apps_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +1477,7 @@ func (x *ListCredentialsRequest) String() string {
 func (*ListCredentialsRequest) ProtoMessage() {}
 
 func (x *ListCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[20]
+	mi := &file_sns_v1_apps_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +1490,7 @@ func (x *ListCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*ListCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{20}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListCredentialsRequest) GetApp() string {
@@ -1442,7 +1509,7 @@ type ListCredentialsResponse struct {
 
 func (x *ListCredentialsResponse) Reset() {
 	*x = ListCredentialsResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[21]
+	mi := &file_sns_v1_apps_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1454,7 +1521,7 @@ func (x *ListCredentialsResponse) String() string {
 func (*ListCredentialsResponse) ProtoMessage() {}
 
 func (x *ListCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[21]
+	mi := &file_sns_v1_apps_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1467,7 +1534,7 @@ func (x *ListCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*ListCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{21}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListCredentialsResponse) GetCredentials() []*Credential {
@@ -1486,7 +1553,7 @@ type VerifyCredentialRequest struct {
 
 func (x *VerifyCredentialRequest) Reset() {
 	*x = VerifyCredentialRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[22]
+	mi := &file_sns_v1_apps_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1498,7 +1565,7 @@ func (x *VerifyCredentialRequest) String() string {
 func (*VerifyCredentialRequest) ProtoMessage() {}
 
 func (x *VerifyCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[22]
+	mi := &file_sns_v1_apps_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1511,7 +1578,7 @@ func (x *VerifyCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyCredentialRequest.ProtoReflect.Descriptor instead.
 func (*VerifyCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{22}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *VerifyCredentialRequest) GetId() string {
@@ -1533,7 +1600,7 @@ type VerifyCredentialResponse struct {
 
 func (x *VerifyCredentialResponse) Reset() {
 	*x = VerifyCredentialResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[23]
+	mi := &file_sns_v1_apps_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1545,7 +1612,7 @@ func (x *VerifyCredentialResponse) String() string {
 func (*VerifyCredentialResponse) ProtoMessage() {}
 
 func (x *VerifyCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[23]
+	mi := &file_sns_v1_apps_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1558,7 +1625,7 @@ func (x *VerifyCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyCredentialResponse.ProtoReflect.Descriptor instead.
 func (*VerifyCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{23}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *VerifyCredentialResponse) GetCredential() *Credential {
@@ -1591,7 +1658,7 @@ type DeactivateCredentialRequest struct {
 
 func (x *DeactivateCredentialRequest) Reset() {
 	*x = DeactivateCredentialRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[24]
+	mi := &file_sns_v1_apps_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1603,7 +1670,7 @@ func (x *DeactivateCredentialRequest) String() string {
 func (*DeactivateCredentialRequest) ProtoMessage() {}
 
 func (x *DeactivateCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[24]
+	mi := &file_sns_v1_apps_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1616,7 +1683,7 @@ func (x *DeactivateCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeactivateCredentialRequest.ProtoReflect.Descriptor instead.
 func (*DeactivateCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{24}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeactivateCredentialRequest) GetId() string {
@@ -1635,7 +1702,7 @@ type DeactivateCredentialResponse struct {
 
 func (x *DeactivateCredentialResponse) Reset() {
 	*x = DeactivateCredentialResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[25]
+	mi := &file_sns_v1_apps_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1647,7 +1714,7 @@ func (x *DeactivateCredentialResponse) String() string {
 func (*DeactivateCredentialResponse) ProtoMessage() {}
 
 func (x *DeactivateCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[25]
+	mi := &file_sns_v1_apps_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1660,7 +1727,7 @@ func (x *DeactivateCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeactivateCredentialResponse.ProtoReflect.Descriptor instead.
 func (*DeactivateCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{25}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeactivateCredentialResponse) GetCredential() *Credential {
@@ -1681,7 +1748,7 @@ type CreateApiKeyRequest struct {
 
 func (x *CreateApiKeyRequest) Reset() {
 	*x = CreateApiKeyRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[26]
+	mi := &file_sns_v1_apps_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1693,7 +1760,7 @@ func (x *CreateApiKeyRequest) String() string {
 func (*CreateApiKeyRequest) ProtoMessage() {}
 
 func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[26]
+	mi := &file_sns_v1_apps_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1706,7 +1773,7 @@ func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{26}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CreateApiKeyRequest) GetApp() string {
@@ -1734,7 +1801,7 @@ type CreateApiKeyResponse struct {
 
 func (x *CreateApiKeyResponse) Reset() {
 	*x = CreateApiKeyResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[27]
+	mi := &file_sns_v1_apps_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1746,7 +1813,7 @@ func (x *CreateApiKeyResponse) String() string {
 func (*CreateApiKeyResponse) ProtoMessage() {}
 
 func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[27]
+	mi := &file_sns_v1_apps_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1759,7 +1826,7 @@ func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{27}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateApiKeyResponse) GetApiKey() *ApiKey {
@@ -1786,7 +1853,7 @@ type ListApiKeysRequest struct {
 
 func (x *ListApiKeysRequest) Reset() {
 	*x = ListApiKeysRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[28]
+	mi := &file_sns_v1_apps_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1798,7 +1865,7 @@ func (x *ListApiKeysRequest) String() string {
 func (*ListApiKeysRequest) ProtoMessage() {}
 
 func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[28]
+	mi := &file_sns_v1_apps_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1811,7 +1878,7 @@ func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListApiKeysRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{28}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListApiKeysRequest) GetApp() string {
@@ -1830,7 +1897,7 @@ type ListApiKeysResponse struct {
 
 func (x *ListApiKeysResponse) Reset() {
 	*x = ListApiKeysResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[29]
+	mi := &file_sns_v1_apps_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1842,7 +1909,7 @@ func (x *ListApiKeysResponse) String() string {
 func (*ListApiKeysResponse) ProtoMessage() {}
 
 func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[29]
+	mi := &file_sns_v1_apps_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1855,7 +1922,7 @@ func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListApiKeysResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{29}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListApiKeysResponse) GetApiKeys() []*ApiKey {
@@ -1874,7 +1941,7 @@ type RevokeApiKeyRequest struct {
 
 func (x *RevokeApiKeyRequest) Reset() {
 	*x = RevokeApiKeyRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[30]
+	mi := &file_sns_v1_apps_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1886,7 +1953,7 @@ func (x *RevokeApiKeyRequest) String() string {
 func (*RevokeApiKeyRequest) ProtoMessage() {}
 
 func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[30]
+	mi := &file_sns_v1_apps_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1899,7 +1966,7 @@ func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{30}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RevokeApiKeyRequest) GetId() string {
@@ -1918,7 +1985,7 @@ type RevokeApiKeyResponse struct {
 
 func (x *RevokeApiKeyResponse) Reset() {
 	*x = RevokeApiKeyResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[31]
+	mi := &file_sns_v1_apps_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1930,7 +1997,7 @@ func (x *RevokeApiKeyResponse) String() string {
 func (*RevokeApiKeyResponse) ProtoMessage() {}
 
 func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[31]
+	mi := &file_sns_v1_apps_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1943,7 +2010,7 @@ func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{31}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RevokeApiKeyResponse) GetApiKey() *ApiKey {
@@ -1967,7 +2034,7 @@ type AddIdentityKeyRequest struct {
 
 func (x *AddIdentityKeyRequest) Reset() {
 	*x = AddIdentityKeyRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[32]
+	mi := &file_sns_v1_apps_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1979,7 +2046,7 @@ func (x *AddIdentityKeyRequest) String() string {
 func (*AddIdentityKeyRequest) ProtoMessage() {}
 
 func (x *AddIdentityKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[32]
+	mi := &file_sns_v1_apps_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1992,7 +2059,7 @@ func (x *AddIdentityKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddIdentityKeyRequest.ProtoReflect.Descriptor instead.
 func (*AddIdentityKeyRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{32}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AddIdentityKeyRequest) GetApp() string {
@@ -2025,7 +2092,7 @@ type AddIdentityKeyResponse struct {
 
 func (x *AddIdentityKeyResponse) Reset() {
 	*x = AddIdentityKeyResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[33]
+	mi := &file_sns_v1_apps_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2037,7 +2104,7 @@ func (x *AddIdentityKeyResponse) String() string {
 func (*AddIdentityKeyResponse) ProtoMessage() {}
 
 func (x *AddIdentityKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[33]
+	mi := &file_sns_v1_apps_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2050,7 +2117,7 @@ func (x *AddIdentityKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddIdentityKeyResponse.ProtoReflect.Descriptor instead.
 func (*AddIdentityKeyResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{33}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *AddIdentityKeyResponse) GetIdentityKey() *IdentityKey {
@@ -2070,7 +2137,7 @@ type ListIdentityKeysRequest struct {
 
 func (x *ListIdentityKeysRequest) Reset() {
 	*x = ListIdentityKeysRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[34]
+	mi := &file_sns_v1_apps_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2082,7 +2149,7 @@ func (x *ListIdentityKeysRequest) String() string {
 func (*ListIdentityKeysRequest) ProtoMessage() {}
 
 func (x *ListIdentityKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[34]
+	mi := &file_sns_v1_apps_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2095,7 +2162,7 @@ func (x *ListIdentityKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIdentityKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListIdentityKeysRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{34}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListIdentityKeysRequest) GetApp() string {
@@ -2114,7 +2181,7 @@ type ListIdentityKeysResponse struct {
 
 func (x *ListIdentityKeysResponse) Reset() {
 	*x = ListIdentityKeysResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[35]
+	mi := &file_sns_v1_apps_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2126,7 +2193,7 @@ func (x *ListIdentityKeysResponse) String() string {
 func (*ListIdentityKeysResponse) ProtoMessage() {}
 
 func (x *ListIdentityKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[35]
+	mi := &file_sns_v1_apps_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2139,7 +2206,7 @@ func (x *ListIdentityKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIdentityKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListIdentityKeysResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{35}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListIdentityKeysResponse) GetIdentityKeys() []*IdentityKey {
@@ -2160,7 +2227,7 @@ type RevokeIdentityKeyRequest struct {
 
 func (x *RevokeIdentityKeyRequest) Reset() {
 	*x = RevokeIdentityKeyRequest{}
-	mi := &file_sns_v1_apps_proto_msgTypes[36]
+	mi := &file_sns_v1_apps_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2172,7 +2239,7 @@ func (x *RevokeIdentityKeyRequest) String() string {
 func (*RevokeIdentityKeyRequest) ProtoMessage() {}
 
 func (x *RevokeIdentityKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[36]
+	mi := &file_sns_v1_apps_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2185,7 +2252,7 @@ func (x *RevokeIdentityKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeIdentityKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeIdentityKeyRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{36}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RevokeIdentityKeyRequest) GetApp() string {
@@ -2211,7 +2278,7 @@ type RevokeIdentityKeyResponse struct {
 
 func (x *RevokeIdentityKeyResponse) Reset() {
 	*x = RevokeIdentityKeyResponse{}
-	mi := &file_sns_v1_apps_proto_msgTypes[37]
+	mi := &file_sns_v1_apps_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2223,7 +2290,7 @@ func (x *RevokeIdentityKeyResponse) String() string {
 func (*RevokeIdentityKeyResponse) ProtoMessage() {}
 
 func (x *RevokeIdentityKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_apps_proto_msgTypes[37]
+	mi := &file_sns_v1_apps_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2236,7 +2303,7 @@ func (x *RevokeIdentityKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeIdentityKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeIdentityKeyResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_apps_proto_rawDescGZIP(), []int{37}
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RevokeIdentityKeyResponse) GetIdentityKey() *IdentityKey {
@@ -2250,7 +2317,7 @@ var File_sns_v1_apps_proto protoreflect.FileDescriptor
 
 const file_sns_v1_apps_proto_rawDesc = "" +
 	"\n" +
-	"\x11sns/v1/apps.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\"\x8f\x02\n" +
+	"\x11sns/v1/apps.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\"\xb0\x02\n" +
 	"\x03App\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
 	"\x06org_id\x18\x02 \x01(\tR\x05orgId\x12\x12\n" +
@@ -2259,7 +2326,11 @@ const file_sns_v1_apps_proto_rawDesc = "" +
 	"\x16default_payload_format\x18\x05 \x01(\x0e2\x15.sns.v1.PayloadFormatR\x14defaultPayloadFormat\x121\n" +
 	"\tplatforms\x18\x06 \x03(\v2\x13.sns.v1.AppPlatformR\tplatforms\x129\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x9d\x01\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1f\n" +
+	"\vsdk_origins\x18\b \x03(\tR\n" +
+	"sdkOrigins\"*\n" +
+	"\x0eAllowedOrigins\x12\x18\n" +
+	"\aorigins\x18\x01 \x03(\tR\aorigins\"\x9d\x01\n" +
 	"\vAppPlatform\x12,\n" +
 	"\bplatform\x18\x01 \x01(\x0e2\x10.sns.v1.PlatformR\bplatform\x12,\n" +
 	"\bprovider\x18\x02 \x01(\x0e2\x10.sns.v1.ProviderR\bprovider\x12(\n" +
@@ -2333,11 +2404,13 @@ const file_sns_v1_apps_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"[\n" +
 	"\x10ListAppsResponse\x12\x1f\n" +
 	"\x04apps\x18\x01 \x03(\v2\v.sns.v1.AppR\x04apps\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x93\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcc\x01\n" +
 	"\x10UpdateAppRequest\x12\x10\n" +
 	"\x03app\x18\x01 \x01(\tR\x03app\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12K\n" +
-	"\x16default_payload_format\x18\x03 \x01(\x0e2\x15.sns.v1.PayloadFormatR\x14defaultPayloadFormatB\a\n" +
+	"\x16default_payload_format\x18\x03 \x01(\x0e2\x15.sns.v1.PayloadFormatR\x14defaultPayloadFormat\x127\n" +
+	"\vsdk_origins\x18\x04 \x01(\v2\x16.sns.v1.AllowedOriginsR\n" +
+	"sdkOriginsB\a\n" +
 	"\x05_name\"2\n" +
 	"\x11UpdateAppResponse\x12\x1d\n" +
 	"\x03app\x18\x01 \x01(\v2\v.sns.v1.AppR\x03app\"Z\n" +
@@ -2440,130 +2513,132 @@ func file_sns_v1_apps_proto_rawDescGZIP() []byte {
 }
 
 var file_sns_v1_apps_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_sns_v1_apps_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_sns_v1_apps_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_sns_v1_apps_proto_goTypes = []any{
 	(ApnsKeyScope)(0),                    // 0: sns.v1.ApnsKeyScope
 	(*App)(nil),                          // 1: sns.v1.App
-	(*AppPlatform)(nil),                  // 2: sns.v1.AppPlatform
-	(*ApnsConfig)(nil),                   // 3: sns.v1.ApnsConfig
-	(*Credential)(nil),                   // 4: sns.v1.Credential
-	(*ApnsTokenKeyInfo)(nil),             // 5: sns.v1.ApnsTokenKeyInfo
-	(*ApnsTokenKey)(nil),                 // 6: sns.v1.ApnsTokenKey
-	(*ApiKey)(nil),                       // 7: sns.v1.ApiKey
-	(*IdentityKey)(nil),                  // 8: sns.v1.IdentityKey
-	(*CreateAppRequest)(nil),             // 9: sns.v1.CreateAppRequest
-	(*CreateAppResponse)(nil),            // 10: sns.v1.CreateAppResponse
-	(*GetAppRequest)(nil),                // 11: sns.v1.GetAppRequest
-	(*GetAppResponse)(nil),               // 12: sns.v1.GetAppResponse
-	(*ListAppsRequest)(nil),              // 13: sns.v1.ListAppsRequest
-	(*ListAppsResponse)(nil),             // 14: sns.v1.ListAppsResponse
-	(*UpdateAppRequest)(nil),             // 15: sns.v1.UpdateAppRequest
-	(*UpdateAppResponse)(nil),            // 16: sns.v1.UpdateAppResponse
-	(*SetAppPlatformRequest)(nil),        // 17: sns.v1.SetAppPlatformRequest
-	(*SetAppPlatformResponse)(nil),       // 18: sns.v1.SetAppPlatformResponse
-	(*CreateCredentialRequest)(nil),      // 19: sns.v1.CreateCredentialRequest
-	(*CreateCredentialResponse)(nil),     // 20: sns.v1.CreateCredentialResponse
-	(*ListCredentialsRequest)(nil),       // 21: sns.v1.ListCredentialsRequest
-	(*ListCredentialsResponse)(nil),      // 22: sns.v1.ListCredentialsResponse
-	(*VerifyCredentialRequest)(nil),      // 23: sns.v1.VerifyCredentialRequest
-	(*VerifyCredentialResponse)(nil),     // 24: sns.v1.VerifyCredentialResponse
-	(*DeactivateCredentialRequest)(nil),  // 25: sns.v1.DeactivateCredentialRequest
-	(*DeactivateCredentialResponse)(nil), // 26: sns.v1.DeactivateCredentialResponse
-	(*CreateApiKeyRequest)(nil),          // 27: sns.v1.CreateApiKeyRequest
-	(*CreateApiKeyResponse)(nil),         // 28: sns.v1.CreateApiKeyResponse
-	(*ListApiKeysRequest)(nil),           // 29: sns.v1.ListApiKeysRequest
-	(*ListApiKeysResponse)(nil),          // 30: sns.v1.ListApiKeysResponse
-	(*RevokeApiKeyRequest)(nil),          // 31: sns.v1.RevokeApiKeyRequest
-	(*RevokeApiKeyResponse)(nil),         // 32: sns.v1.RevokeApiKeyResponse
-	(*AddIdentityKeyRequest)(nil),        // 33: sns.v1.AddIdentityKeyRequest
-	(*AddIdentityKeyResponse)(nil),       // 34: sns.v1.AddIdentityKeyResponse
-	(*ListIdentityKeysRequest)(nil),      // 35: sns.v1.ListIdentityKeysRequest
-	(*ListIdentityKeysResponse)(nil),     // 36: sns.v1.ListIdentityKeysResponse
-	(*RevokeIdentityKeyRequest)(nil),     // 37: sns.v1.RevokeIdentityKeyRequest
-	(*RevokeIdentityKeyResponse)(nil),    // 38: sns.v1.RevokeIdentityKeyResponse
-	nil,                                  // 39: sns.v1.GetAppResponse.SubscriptionCountsEntry
-	(PayloadFormat)(0),                   // 40: sns.v1.PayloadFormat
-	(*timestamppb.Timestamp)(nil),        // 41: google.protobuf.Timestamp
-	(Platform)(0),                        // 42: sns.v1.Platform
-	(Provider)(0),                        // 43: sns.v1.Provider
-	(Environment)(0),                     // 44: sns.v1.Environment
+	(*AllowedOrigins)(nil),               // 2: sns.v1.AllowedOrigins
+	(*AppPlatform)(nil),                  // 3: sns.v1.AppPlatform
+	(*ApnsConfig)(nil),                   // 4: sns.v1.ApnsConfig
+	(*Credential)(nil),                   // 5: sns.v1.Credential
+	(*ApnsTokenKeyInfo)(nil),             // 6: sns.v1.ApnsTokenKeyInfo
+	(*ApnsTokenKey)(nil),                 // 7: sns.v1.ApnsTokenKey
+	(*ApiKey)(nil),                       // 8: sns.v1.ApiKey
+	(*IdentityKey)(nil),                  // 9: sns.v1.IdentityKey
+	(*CreateAppRequest)(nil),             // 10: sns.v1.CreateAppRequest
+	(*CreateAppResponse)(nil),            // 11: sns.v1.CreateAppResponse
+	(*GetAppRequest)(nil),                // 12: sns.v1.GetAppRequest
+	(*GetAppResponse)(nil),               // 13: sns.v1.GetAppResponse
+	(*ListAppsRequest)(nil),              // 14: sns.v1.ListAppsRequest
+	(*ListAppsResponse)(nil),             // 15: sns.v1.ListAppsResponse
+	(*UpdateAppRequest)(nil),             // 16: sns.v1.UpdateAppRequest
+	(*UpdateAppResponse)(nil),            // 17: sns.v1.UpdateAppResponse
+	(*SetAppPlatformRequest)(nil),        // 18: sns.v1.SetAppPlatformRequest
+	(*SetAppPlatformResponse)(nil),       // 19: sns.v1.SetAppPlatformResponse
+	(*CreateCredentialRequest)(nil),      // 20: sns.v1.CreateCredentialRequest
+	(*CreateCredentialResponse)(nil),     // 21: sns.v1.CreateCredentialResponse
+	(*ListCredentialsRequest)(nil),       // 22: sns.v1.ListCredentialsRequest
+	(*ListCredentialsResponse)(nil),      // 23: sns.v1.ListCredentialsResponse
+	(*VerifyCredentialRequest)(nil),      // 24: sns.v1.VerifyCredentialRequest
+	(*VerifyCredentialResponse)(nil),     // 25: sns.v1.VerifyCredentialResponse
+	(*DeactivateCredentialRequest)(nil),  // 26: sns.v1.DeactivateCredentialRequest
+	(*DeactivateCredentialResponse)(nil), // 27: sns.v1.DeactivateCredentialResponse
+	(*CreateApiKeyRequest)(nil),          // 28: sns.v1.CreateApiKeyRequest
+	(*CreateApiKeyResponse)(nil),         // 29: sns.v1.CreateApiKeyResponse
+	(*ListApiKeysRequest)(nil),           // 30: sns.v1.ListApiKeysRequest
+	(*ListApiKeysResponse)(nil),          // 31: sns.v1.ListApiKeysResponse
+	(*RevokeApiKeyRequest)(nil),          // 32: sns.v1.RevokeApiKeyRequest
+	(*RevokeApiKeyResponse)(nil),         // 33: sns.v1.RevokeApiKeyResponse
+	(*AddIdentityKeyRequest)(nil),        // 34: sns.v1.AddIdentityKeyRequest
+	(*AddIdentityKeyResponse)(nil),       // 35: sns.v1.AddIdentityKeyResponse
+	(*ListIdentityKeysRequest)(nil),      // 36: sns.v1.ListIdentityKeysRequest
+	(*ListIdentityKeysResponse)(nil),     // 37: sns.v1.ListIdentityKeysResponse
+	(*RevokeIdentityKeyRequest)(nil),     // 38: sns.v1.RevokeIdentityKeyRequest
+	(*RevokeIdentityKeyResponse)(nil),    // 39: sns.v1.RevokeIdentityKeyResponse
+	nil,                                  // 40: sns.v1.GetAppResponse.SubscriptionCountsEntry
+	(PayloadFormat)(0),                   // 41: sns.v1.PayloadFormat
+	(*timestamppb.Timestamp)(nil),        // 42: google.protobuf.Timestamp
+	(Platform)(0),                        // 43: sns.v1.Platform
+	(Provider)(0),                        // 44: sns.v1.Provider
+	(Environment)(0),                     // 45: sns.v1.Environment
 }
 var file_sns_v1_apps_proto_depIdxs = []int32{
-	40, // 0: sns.v1.App.default_payload_format:type_name -> sns.v1.PayloadFormat
-	2,  // 1: sns.v1.App.platforms:type_name -> sns.v1.AppPlatform
-	41, // 2: sns.v1.App.created_at:type_name -> google.protobuf.Timestamp
-	42, // 3: sns.v1.AppPlatform.platform:type_name -> sns.v1.Platform
-	43, // 4: sns.v1.AppPlatform.provider:type_name -> sns.v1.Provider
-	3,  // 5: sns.v1.AppPlatform.apns:type_name -> sns.v1.ApnsConfig
-	43, // 6: sns.v1.Credential.provider:type_name -> sns.v1.Provider
-	44, // 7: sns.v1.Credential.environment:type_name -> sns.v1.Environment
-	41, // 8: sns.v1.Credential.last_verified_at:type_name -> google.protobuf.Timestamp
-	41, // 9: sns.v1.Credential.created_at:type_name -> google.protobuf.Timestamp
-	5,  // 10: sns.v1.Credential.apns_token_key:type_name -> sns.v1.ApnsTokenKeyInfo
+	41, // 0: sns.v1.App.default_payload_format:type_name -> sns.v1.PayloadFormat
+	3,  // 1: sns.v1.App.platforms:type_name -> sns.v1.AppPlatform
+	42, // 2: sns.v1.App.created_at:type_name -> google.protobuf.Timestamp
+	43, // 3: sns.v1.AppPlatform.platform:type_name -> sns.v1.Platform
+	44, // 4: sns.v1.AppPlatform.provider:type_name -> sns.v1.Provider
+	4,  // 5: sns.v1.AppPlatform.apns:type_name -> sns.v1.ApnsConfig
+	44, // 6: sns.v1.Credential.provider:type_name -> sns.v1.Provider
+	45, // 7: sns.v1.Credential.environment:type_name -> sns.v1.Environment
+	42, // 8: sns.v1.Credential.last_verified_at:type_name -> google.protobuf.Timestamp
+	42, // 9: sns.v1.Credential.created_at:type_name -> google.protobuf.Timestamp
+	6,  // 10: sns.v1.Credential.apns_token_key:type_name -> sns.v1.ApnsTokenKeyInfo
 	0,  // 11: sns.v1.ApnsTokenKeyInfo.scope:type_name -> sns.v1.ApnsKeyScope
 	0,  // 12: sns.v1.ApnsTokenKey.scope:type_name -> sns.v1.ApnsKeyScope
-	41, // 13: sns.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	41, // 14: sns.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	41, // 15: sns.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
-	41, // 16: sns.v1.IdentityKey.revoked_at:type_name -> google.protobuf.Timestamp
-	41, // 17: sns.v1.IdentityKey.created_at:type_name -> google.protobuf.Timestamp
-	40, // 18: sns.v1.CreateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
-	2,  // 19: sns.v1.CreateAppRequest.platforms:type_name -> sns.v1.AppPlatform
+	42, // 13: sns.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	42, // 14: sns.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	42, // 15: sns.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	42, // 16: sns.v1.IdentityKey.revoked_at:type_name -> google.protobuf.Timestamp
+	42, // 17: sns.v1.IdentityKey.created_at:type_name -> google.protobuf.Timestamp
+	41, // 18: sns.v1.CreateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
+	3,  // 19: sns.v1.CreateAppRequest.platforms:type_name -> sns.v1.AppPlatform
 	1,  // 20: sns.v1.CreateAppResponse.app:type_name -> sns.v1.App
 	1,  // 21: sns.v1.GetAppResponse.app:type_name -> sns.v1.App
-	39, // 22: sns.v1.GetAppResponse.subscription_counts:type_name -> sns.v1.GetAppResponse.SubscriptionCountsEntry
+	40, // 22: sns.v1.GetAppResponse.subscription_counts:type_name -> sns.v1.GetAppResponse.SubscriptionCountsEntry
 	1,  // 23: sns.v1.ListAppsResponse.apps:type_name -> sns.v1.App
-	40, // 24: sns.v1.UpdateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
-	1,  // 25: sns.v1.UpdateAppResponse.app:type_name -> sns.v1.App
-	2,  // 26: sns.v1.SetAppPlatformRequest.platform:type_name -> sns.v1.AppPlatform
-	1,  // 27: sns.v1.SetAppPlatformResponse.app:type_name -> sns.v1.App
-	44, // 28: sns.v1.CreateCredentialRequest.environment:type_name -> sns.v1.Environment
-	6,  // 29: sns.v1.CreateCredentialRequest.apns_token_key:type_name -> sns.v1.ApnsTokenKey
-	4,  // 30: sns.v1.CreateCredentialResponse.credential:type_name -> sns.v1.Credential
-	4,  // 31: sns.v1.ListCredentialsResponse.credentials:type_name -> sns.v1.Credential
-	4,  // 32: sns.v1.VerifyCredentialResponse.credential:type_name -> sns.v1.Credential
-	4,  // 33: sns.v1.DeactivateCredentialResponse.credential:type_name -> sns.v1.Credential
-	7,  // 34: sns.v1.CreateApiKeyResponse.api_key:type_name -> sns.v1.ApiKey
-	7,  // 35: sns.v1.ListApiKeysResponse.api_keys:type_name -> sns.v1.ApiKey
-	7,  // 36: sns.v1.RevokeApiKeyResponse.api_key:type_name -> sns.v1.ApiKey
-	8,  // 37: sns.v1.AddIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
-	8,  // 38: sns.v1.ListIdentityKeysResponse.identity_keys:type_name -> sns.v1.IdentityKey
-	8,  // 39: sns.v1.RevokeIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
-	9,  // 40: sns.v1.AppsService.CreateApp:input_type -> sns.v1.CreateAppRequest
-	11, // 41: sns.v1.AppsService.GetApp:input_type -> sns.v1.GetAppRequest
-	13, // 42: sns.v1.AppsService.ListApps:input_type -> sns.v1.ListAppsRequest
-	15, // 43: sns.v1.AppsService.UpdateApp:input_type -> sns.v1.UpdateAppRequest
-	17, // 44: sns.v1.AppsService.SetAppPlatform:input_type -> sns.v1.SetAppPlatformRequest
-	19, // 45: sns.v1.AppsService.CreateCredential:input_type -> sns.v1.CreateCredentialRequest
-	21, // 46: sns.v1.AppsService.ListCredentials:input_type -> sns.v1.ListCredentialsRequest
-	23, // 47: sns.v1.AppsService.VerifyCredential:input_type -> sns.v1.VerifyCredentialRequest
-	25, // 48: sns.v1.AppsService.DeactivateCredential:input_type -> sns.v1.DeactivateCredentialRequest
-	27, // 49: sns.v1.AppsService.CreateApiKey:input_type -> sns.v1.CreateApiKeyRequest
-	29, // 50: sns.v1.AppsService.ListApiKeys:input_type -> sns.v1.ListApiKeysRequest
-	31, // 51: sns.v1.AppsService.RevokeApiKey:input_type -> sns.v1.RevokeApiKeyRequest
-	33, // 52: sns.v1.AppsService.AddIdentityKey:input_type -> sns.v1.AddIdentityKeyRequest
-	35, // 53: sns.v1.AppsService.ListIdentityKeys:input_type -> sns.v1.ListIdentityKeysRequest
-	37, // 54: sns.v1.AppsService.RevokeIdentityKey:input_type -> sns.v1.RevokeIdentityKeyRequest
-	10, // 55: sns.v1.AppsService.CreateApp:output_type -> sns.v1.CreateAppResponse
-	12, // 56: sns.v1.AppsService.GetApp:output_type -> sns.v1.GetAppResponse
-	14, // 57: sns.v1.AppsService.ListApps:output_type -> sns.v1.ListAppsResponse
-	16, // 58: sns.v1.AppsService.UpdateApp:output_type -> sns.v1.UpdateAppResponse
-	18, // 59: sns.v1.AppsService.SetAppPlatform:output_type -> sns.v1.SetAppPlatformResponse
-	20, // 60: sns.v1.AppsService.CreateCredential:output_type -> sns.v1.CreateCredentialResponse
-	22, // 61: sns.v1.AppsService.ListCredentials:output_type -> sns.v1.ListCredentialsResponse
-	24, // 62: sns.v1.AppsService.VerifyCredential:output_type -> sns.v1.VerifyCredentialResponse
-	26, // 63: sns.v1.AppsService.DeactivateCredential:output_type -> sns.v1.DeactivateCredentialResponse
-	28, // 64: sns.v1.AppsService.CreateApiKey:output_type -> sns.v1.CreateApiKeyResponse
-	30, // 65: sns.v1.AppsService.ListApiKeys:output_type -> sns.v1.ListApiKeysResponse
-	32, // 66: sns.v1.AppsService.RevokeApiKey:output_type -> sns.v1.RevokeApiKeyResponse
-	34, // 67: sns.v1.AppsService.AddIdentityKey:output_type -> sns.v1.AddIdentityKeyResponse
-	36, // 68: sns.v1.AppsService.ListIdentityKeys:output_type -> sns.v1.ListIdentityKeysResponse
-	38, // 69: sns.v1.AppsService.RevokeIdentityKey:output_type -> sns.v1.RevokeIdentityKeyResponse
-	55, // [55:70] is the sub-list for method output_type
-	40, // [40:55] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	41, // 24: sns.v1.UpdateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
+	2,  // 25: sns.v1.UpdateAppRequest.sdk_origins:type_name -> sns.v1.AllowedOrigins
+	1,  // 26: sns.v1.UpdateAppResponse.app:type_name -> sns.v1.App
+	3,  // 27: sns.v1.SetAppPlatformRequest.platform:type_name -> sns.v1.AppPlatform
+	1,  // 28: sns.v1.SetAppPlatformResponse.app:type_name -> sns.v1.App
+	45, // 29: sns.v1.CreateCredentialRequest.environment:type_name -> sns.v1.Environment
+	7,  // 30: sns.v1.CreateCredentialRequest.apns_token_key:type_name -> sns.v1.ApnsTokenKey
+	5,  // 31: sns.v1.CreateCredentialResponse.credential:type_name -> sns.v1.Credential
+	5,  // 32: sns.v1.ListCredentialsResponse.credentials:type_name -> sns.v1.Credential
+	5,  // 33: sns.v1.VerifyCredentialResponse.credential:type_name -> sns.v1.Credential
+	5,  // 34: sns.v1.DeactivateCredentialResponse.credential:type_name -> sns.v1.Credential
+	8,  // 35: sns.v1.CreateApiKeyResponse.api_key:type_name -> sns.v1.ApiKey
+	8,  // 36: sns.v1.ListApiKeysResponse.api_keys:type_name -> sns.v1.ApiKey
+	8,  // 37: sns.v1.RevokeApiKeyResponse.api_key:type_name -> sns.v1.ApiKey
+	9,  // 38: sns.v1.AddIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
+	9,  // 39: sns.v1.ListIdentityKeysResponse.identity_keys:type_name -> sns.v1.IdentityKey
+	9,  // 40: sns.v1.RevokeIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
+	10, // 41: sns.v1.AppsService.CreateApp:input_type -> sns.v1.CreateAppRequest
+	12, // 42: sns.v1.AppsService.GetApp:input_type -> sns.v1.GetAppRequest
+	14, // 43: sns.v1.AppsService.ListApps:input_type -> sns.v1.ListAppsRequest
+	16, // 44: sns.v1.AppsService.UpdateApp:input_type -> sns.v1.UpdateAppRequest
+	18, // 45: sns.v1.AppsService.SetAppPlatform:input_type -> sns.v1.SetAppPlatformRequest
+	20, // 46: sns.v1.AppsService.CreateCredential:input_type -> sns.v1.CreateCredentialRequest
+	22, // 47: sns.v1.AppsService.ListCredentials:input_type -> sns.v1.ListCredentialsRequest
+	24, // 48: sns.v1.AppsService.VerifyCredential:input_type -> sns.v1.VerifyCredentialRequest
+	26, // 49: sns.v1.AppsService.DeactivateCredential:input_type -> sns.v1.DeactivateCredentialRequest
+	28, // 50: sns.v1.AppsService.CreateApiKey:input_type -> sns.v1.CreateApiKeyRequest
+	30, // 51: sns.v1.AppsService.ListApiKeys:input_type -> sns.v1.ListApiKeysRequest
+	32, // 52: sns.v1.AppsService.RevokeApiKey:input_type -> sns.v1.RevokeApiKeyRequest
+	34, // 53: sns.v1.AppsService.AddIdentityKey:input_type -> sns.v1.AddIdentityKeyRequest
+	36, // 54: sns.v1.AppsService.ListIdentityKeys:input_type -> sns.v1.ListIdentityKeysRequest
+	38, // 55: sns.v1.AppsService.RevokeIdentityKey:input_type -> sns.v1.RevokeIdentityKeyRequest
+	11, // 56: sns.v1.AppsService.CreateApp:output_type -> sns.v1.CreateAppResponse
+	13, // 57: sns.v1.AppsService.GetApp:output_type -> sns.v1.GetAppResponse
+	15, // 58: sns.v1.AppsService.ListApps:output_type -> sns.v1.ListAppsResponse
+	17, // 59: sns.v1.AppsService.UpdateApp:output_type -> sns.v1.UpdateAppResponse
+	19, // 60: sns.v1.AppsService.SetAppPlatform:output_type -> sns.v1.SetAppPlatformResponse
+	21, // 61: sns.v1.AppsService.CreateCredential:output_type -> sns.v1.CreateCredentialResponse
+	23, // 62: sns.v1.AppsService.ListCredentials:output_type -> sns.v1.ListCredentialsResponse
+	25, // 63: sns.v1.AppsService.VerifyCredential:output_type -> sns.v1.VerifyCredentialResponse
+	27, // 64: sns.v1.AppsService.DeactivateCredential:output_type -> sns.v1.DeactivateCredentialResponse
+	29, // 65: sns.v1.AppsService.CreateApiKey:output_type -> sns.v1.CreateApiKeyResponse
+	31, // 66: sns.v1.AppsService.ListApiKeys:output_type -> sns.v1.ListApiKeysResponse
+	33, // 67: sns.v1.AppsService.RevokeApiKey:output_type -> sns.v1.RevokeApiKeyResponse
+	35, // 68: sns.v1.AppsService.AddIdentityKey:output_type -> sns.v1.AddIdentityKeyResponse
+	37, // 69: sns.v1.AppsService.ListIdentityKeys:output_type -> sns.v1.ListIdentityKeysResponse
+	39, // 70: sns.v1.AppsService.RevokeIdentityKey:output_type -> sns.v1.RevokeIdentityKeyResponse
+	56, // [56:71] is the sub-list for method output_type
+	41, // [41:56] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_apps_proto_init() }
@@ -2572,14 +2647,14 @@ func file_sns_v1_apps_proto_init() {
 		return
 	}
 	file_sns_v1_common_proto_init()
-	file_sns_v1_apps_proto_msgTypes[1].OneofWrappers = []any{
+	file_sns_v1_apps_proto_msgTypes[2].OneofWrappers = []any{
 		(*AppPlatform_Apns)(nil),
 	}
-	file_sns_v1_apps_proto_msgTypes[3].OneofWrappers = []any{
+	file_sns_v1_apps_proto_msgTypes[4].OneofWrappers = []any{
 		(*Credential_ApnsTokenKey)(nil),
 	}
-	file_sns_v1_apps_proto_msgTypes[14].OneofWrappers = []any{}
-	file_sns_v1_apps_proto_msgTypes[18].OneofWrappers = []any{
+	file_sns_v1_apps_proto_msgTypes[15].OneofWrappers = []any{}
+	file_sns_v1_apps_proto_msgTypes[19].OneofWrappers = []any{
 		(*CreateCredentialRequest_ApnsTokenKey)(nil),
 	}
 	type x struct{}
@@ -2588,7 +2663,7 @@ func file_sns_v1_apps_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_apps_proto_rawDesc), len(file_sns_v1_apps_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -73,7 +73,8 @@ func TestPlatformOverrideBlocks(t *testing.T) {
 }
 
 // secretFields may appear in requests only. The values a response may carry
-// once (a new server key, personal token or webhook signing secret) are named
+// once (a new server key, personal token, webhook signing secret or install
+// token) are named
 // differently on purpose and listed in shownOnce and AGENTS.md.
 var secretFields = map[protoreflect.Name]bool{"token": true, "private_key_pem": true, "vendor_id": true, "identity_token": true}
 
@@ -83,6 +84,7 @@ var shownOnce = map[protoreflect.Name][]protoreflect.FullName{
 	"key":            {"sns.v1.CreateApiKeyResponse"},
 	"secret":         {"sns.v1.CreatePersonalTokenResponse"},
 	"signing_secret": {"sns.v1.CreateWebhookResponse", "sns.v1.RotateWebhookSecretResponse"},
+	"install_token":  {"sns.v1.ReportStateResponse"},
 }
 
 func TestShownOnceSecretsExist(t *testing.T) {

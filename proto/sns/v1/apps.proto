@@ -59,6 +59,16 @@ message App {
   PayloadFormat default_payload_format = 5;
   repeated AppPlatform platforms = 6;
   google.protobuf.Timestamp created_at = 7;
+  // The browser origins allowed to call SdkService for this app (CORS), e.g.
+  // "https://app.example.com". Empty means native apps only.
+  repeated string sdk_origins = 8;
+}
+
+// AllowedOrigins is a list of exact browser origins: scheme, host and an
+// optional port, with no path. https only, except http://localhost and
+// http://127.0.0.1 for development.
+message AllowedOrigins {
+  repeated string origins = 1;
 }
 
 // AppPlatform is one platform's config. Exactly one config is set, matching
@@ -187,6 +197,9 @@ message UpdateAppRequest {
   optional string name = 2;
   // Unspecified leaves it unchanged.
   PayloadFormat default_payload_format = 3;
+  // Unset leaves them unchanged; set replaces them (an empty list allows no
+  // browser origin).
+  AllowedOrigins sdk_origins = 4;
 }
 
 message UpdateAppResponse {

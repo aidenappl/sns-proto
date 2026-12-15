@@ -16,8 +16,8 @@ speak gRPC, gRPC-Web and Connect JSON.
 | `AnalyticsService` | backends, dashboard | Message funnels, app trends, event timelines |
 | `EventsService` | backends, dashboard | `WatchEvents`: a live stream of delivery, interaction, outcome, subscription and device events |
 | `WebhooksService` | backends, dashboard | Signed per-app webhooks |
-| `SdkService` | devices (SNS SDKs) | Report device state, upsert the push subscription, identify/logout, batched interaction events and outcomes, reset the badge |
-| `OrgsService`, `AppsService` | admins | Orgs and their members and invites; apps, platforms, provider credentials, server keys, identity keys |
+| `SdkService` | devices (SNS SDKs) | Report device state, upsert the push subscription, identify/logout, batched interaction events and outcomes, reset the badge. Authenticated by the app's public id (`X-SNS-App`) to create an install, then by that install's own token |
+| `OrgsService`, `AppsService` | admins | Orgs and their members and invites; apps (including their SDK browser origins), platforms, provider credentials, server keys, identity keys |
 | `AccountsService` | admins | Who am I; SNS's own accounts and their `snp_` personal tokens |
 
 The message contract (`content.proto`) is platform-neutral: title, subtitle,

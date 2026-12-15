@@ -27,7 +27,10 @@ all run on every PR (`.github/workflows/ci.yml`).
 
 Services: `MessagesService`, `UsersService`, `SubscriptionsService`,
 `AnalyticsService`, `OutcomesService`, `WebhooksService`, `EventsService`
-(server-streaming `WatchEvents`), `SdkService` (device-facing), and the admin
+(server-streaming `WatchEvents`), `SdkService` (device-facing: the app's
+public id in `X-SNS-App` creates an install, whose shown-once
+`install_token` authenticates every later call; see the service comment),
+and the admin
 `OrgsService` (orgs, members, invites), `AppsService` and `AccountsService`
 (GetMe, SNS's own accounts and their `snp_` personal tokens). `accounts.proto`
 imports `orgs.proto` (`Invite`, `Actor`), so `orgs.proto` must never import
@@ -112,10 +115,11 @@ sns-api, go-sns or an SDK at compile time either.
   `token`.
 - The only secrets a response carries are shown once at creation, and the
   test (`shownOnce`) allows each name only on its creating response:
-  `CreateApiKeyResponse.key`, `CreatePersonalTokenResponse.secret`, and
+  `CreateApiKeyResponse.key`, `CreatePersonalTokenResponse.secret`,
   `CreateWebhookResponse.signing_secret` /
-  `RotateWebhookSecretResponse.signing_secret`. A new one must be added there
-  and here.
+  `RotateWebhookSecretResponse.signing_secret`, and
+  `ReportStateResponse.install_token` (only when that call created the
+  install). A new one must be added there and here.
 
 Update the test when you add a service (it counts them) or a v0 field.
 
