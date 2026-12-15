@@ -111,8 +111,12 @@ func (x *ReportStateRequest) GetVendorId() string {
 }
 
 type ReportStateResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	DeviceId string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// The install's credential, set only when this call created the install:
+	// shown once, never returned again. Keep it with install_id (the Keychain on
+	// iOS) and send it as `Authorization: Bearer` on every later call.
+	InstallToken  string `protobuf:"bytes,2,opt,name=install_token,json=installToken,proto3" json:"install_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -150,6 +154,13 @@ func (*ReportStateResponse) Descriptor() ([]byte, []int) {
 func (x *ReportStateResponse) GetDeviceId() string {
 	if x != nil {
 		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ReportStateResponse) GetInstallToken() string {
+	if x != nil {
+		return x.InstallToken
 	}
 	return ""
 }
@@ -747,9 +758,10 @@ const file_sns_v1_sdk_proto_rawDesc = "" +
 	"permission\x18\x04 \x01(\v2\x12.sns.v1.PermissionR\n" +
 	"permission\x12+\n" +
 	"\bsessions\x18\x05 \x03(\v2\x0f.sns.v1.SessionR\bsessions\x12\x1b\n" +
-	"\tvendor_id\x18\x06 \x01(\tR\bvendorId\"2\n" +
+	"\tvendor_id\x18\x06 \x01(\tR\bvendorId\"W\n" +
 	"\x13ReportStateResponse\x12\x1b\n" +
-	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\"\x94\x02\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12#\n" +
+	"\rinstall_token\x18\x02 \x01(\tR\finstallToken\"\x94\x02\n" +
 	"\x19UpsertSubscriptionRequest\x12\x1d\n" +
 	"\n" +
 	"install_id\x18\x01 \x01(\tR\tinstallId\x12\x14\n" +
