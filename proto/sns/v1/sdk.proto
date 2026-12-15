@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "sns/v1/common.proto";
+import "sns/v1/devices.proto";
+import "sns/v1/events.proto";
+
+// SdkService is the device-facing API that the SNS SDKs (sns-swift first) call
+// over Connect. It ships inside app binaries, so it only ever grows: see
+// AGENTS.md. Every call names the install by install_id; the app comes from
+// the call's credentials, which are outside the messages.
+//
+// The push payload carries SNS's namespace, {"sns": {"v": 1, "m": <message
+// id>, "d": <delivery id>}}, which the SDK copies into interaction events.
+service SdkService {
+  // ReportState creates or updates the install's device: device info,
+  // permission and finished sessions. Call it at launch and whenever the
+  // permission changes, with or without a push token.
+  rpc ReportState(ReportStateRequest) returns (ReportStateResponse);
+  // UpsertSubscription registers or updates the install's push channel.
+  rpc UpsertSubscription(UpsertSubscriptionRequest) returns (UpsertSubscriptionResponse);
+  // Identify links the install to the app's user. The identity token proves
+  // the app's backend vouches for the external id.
+  rpc Identify(IdentifyRequest) returns (IdentifyResponse);
+  // Logout unlinks the install from its user. The device stays tracked.
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  // TrackEvents records a batch of interaction events and outcomes. Safe to
+  // retry: events are deduped by their client ids.
+  rpc TrackEvents(TrackEventsRequest) returns (TrackEventsResponse);
+  // ResetBadge sets the install's badge counter back to 0.
+  rpc ResetBadge(ResetBadgeRequest) returns (ResetBadgeResponse);
+}
+
+message ReportStateRequest {
+  // The SDK's per-install id: a UUID kept in the Keychain on iOS, so it
+  // survives reinstalls.
+  string install_id = 1;
+  Platform platform = 2;
+  DeviceInfo device = 3;
+  Permission permission = 4;
+  // Sessions that ended since the last report.
+  repeated Session sessions = 5;
+  // The OS's vendor id (IDFV on iOS). SNS stores only a per-org salted hash
+  // and never returns it.
+  string vendor_id = 6;
+}
+
+message ReportStateResponse {
+  string device_id = 1;
+}
+
+message UpsertSubscriptionRequest {
+  string install_id = 1;
+  // The provider token. Never returned.
+  string token = 2;
+  Platform platform = 3;
+  // Unspecified means the platform's usual kind.
+  TokenKind token_kind = 4;
+  // The build's APNs environment, when the SDK knows it.
+  Environment environment = 5;
+  // The app-level opt-in. Unset leaves it unchanged (true for a new
+  // subscription).
+  optional bool opted_in = 6;
+}
+
+message UpsertSubscriptionResponse {
+  string subscription_id = 1;
+}
+
+message IdentifyRequest {
+  string install_id = 1;
+  // The app's user id.
+  string external_id = 2;
+  // A short-lived ES256 JWT for external_id, signed by the app's backend with
+  // one of the app's identity keys (by kid).
+  string identity_token = 3;
+}
+
+message IdentifyResponse {}
+
+message LogoutRequest {
+  string install_id = 1;
+}
+
+message LogoutResponse {}
+
+message TrackEventsRequest {
+  string install_id = 1;
+  // At most 100 per call.
+  repeated InteractionEvent interactions = 2;
+  // At most 100 per call.
+  repeated OutcomeEvent outcomes = 3;
+}
+
+message TrackEventsResponse {
+  // Recorded for the first time.
+  int32 accepted = 1;
+  // Already recorded (a retry).
+  int32 duplicates = 2;
+  // Refused, by position. The SDK drops these rather than retrying.
+  repeated TrackEventsRejection rejected = 3;
+}
+
+// TrackEventsRejection is one event a batch refused.
+message TrackEventsRejection {
+  // Which list: "interactions" or "outcomes".
+  string list = 1;
+  int32 index = 2;
+  string reason = 3;
+}
+
+message ResetBadgeRequest {
+  string install_id = 1;
+}
+
+message ResetBadgeResponse {}

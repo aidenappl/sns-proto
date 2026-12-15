@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// OrgsService administers tenants (orgs). Admin only: platform admins and
+// org owners and admins, never an app-scoped `sns_` key.
+service OrgsService {
+  // CreateOrg creates an org.
+  rpc CreateOrg(CreateOrgRequest) returns (CreateOrgResponse);
+  // GetOrg returns one org.
+  rpc GetOrg(GetOrgRequest) returns (GetOrgResponse);
+  // ListOrgs lists the orgs the caller may see.
+  rpc ListOrgs(ListOrgsRequest) returns (ListOrgsResponse);
+  // UpdateOrg renames an org.
+  rpc UpdateOrg(UpdateOrgRequest) returns (UpdateOrgResponse);
+}
+
+// Org is a tenant: it owns apps, members, keys and credentials.
+message Org {
+  string id = 1;
+  // URL-safe and unique, e.g. "trailblaze".
+  string slug = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message CreateOrgRequest {
+  string slug = 1;
+  string name = 2;
+}
+
+message CreateOrgResponse {
+  Org org = 1;
+}
+
+message GetOrgRequest {
+  // The org's id or slug.
+  string org = 1;
+}
+
+message GetOrgResponse {
+  Org org = 1;
+}
+
+message ListOrgsRequest {
+  // At most 100; 0 means the server default.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListOrgsResponse {
+  repeated Org orgs = 1;
+  string next_page_token = 2;
+}
+
+message UpdateOrgRequest {
+  // The org's id or slug.
+  string org = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+}
+
+message UpdateOrgResponse {
+  Org org = 1;
+}

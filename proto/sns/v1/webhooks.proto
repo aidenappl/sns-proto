@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/events.proto";
+
+// WebhooksService manages an app's signed webhooks. SNS POSTs each matching
+// Event as Connect JSON, signed with the webhook's secret (HMAC-SHA256 over
+// the timestamp and body). A signing secret is returned once, when it is
+// created or rotated, and never again.
+service WebhooksService {
+  // CreateWebhook adds a webhook and returns its signing secret once.
+  rpc CreateWebhook(CreateWebhookRequest) returns (CreateWebhookResponse);
+  // GetWebhook returns one webhook.
+  rpc GetWebhook(GetWebhookRequest) returns (GetWebhookResponse);
+  // ListWebhooks lists the app's webhooks.
+  rpc ListWebhooks(ListWebhooksRequest) returns (ListWebhooksResponse);
+  // UpdateWebhook changes a webhook's URL, event types or enabled state.
+  rpc UpdateWebhook(UpdateWebhookRequest) returns (UpdateWebhookResponse);
+  // DeleteWebhook removes a webhook.
+  rpc DeleteWebhook(DeleteWebhookRequest) returns (DeleteWebhookResponse);
+  // RotateWebhookSecret replaces the signing secret and returns the new one
+  // once.
+  rpc RotateWebhookSecret(RotateWebhookSecretRequest) returns (RotateWebhookSecretResponse);
+  // TestWebhook sends a test event and reports the receiver's answer.
+  rpc TestWebhook(TestWebhookRequest) returns (TestWebhookResponse);
+  // ListWebhookAttempts lists a webhook's recent delivery attempts.
+  rpc ListWebhookAttempts(ListWebhookAttemptsRequest) returns (ListWebhookAttemptsResponse);
+}
+
+// Webhook is an HTTPS endpoint that receives an app's events.
+message Webhook {
+  string id = 1;
+  // An https URL.
+  string url = 2;
+  // Empty means all.
+  repeated EventType event_types = 3;
+  bool enabled = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  google.protobuf.Timestamp last_success_at = 7;
+  google.protobuf.Timestamp last_failure_at = 8;
+  string last_error = 9;
+}
+
+// WebhookAttempt is one POST to a webhook.
+message WebhookAttempt {
+  string id = 1;
+  string event_id = 2;
+  // The receiver's HTTP status; 0 when it didn't answer.
+  int32 http_status = 3;
+  string error = 4;
+  int32 duration_ms = 5;
+  google.protobuf.Timestamp attempted_at = 6;
+}
+
+message CreateWebhookRequest {
+  string url = 1;
+  repeated EventType event_types = 2;
+}
+
+message CreateWebhookResponse {
+  Webhook webhook = 1;
+  // Shown once. Store it to verify signatures.
+  string signing_secret = 2;
+}
+
+message GetWebhookRequest {
+  string id = 1;
+}
+
+message GetWebhookResponse {
+  Webhook webhook = 1;
+}
+
+message ListWebhooksRequest {}
+
+message ListWebhooksResponse {
+  repeated Webhook webhooks = 1;
+}
+
+message UpdateWebhookRequest {
+  string id = 1;
+  // Unset leaves it unchanged.
+  optional string url = 2;
+  // Replaces the event types when replace_event_types is true.
+  repeated EventType event_types = 3;
+  bool replace_event_types = 4;
+  // Unset leaves it unchanged.
+  optional bool enabled = 5;
+}
+
+message UpdateWebhookResponse {
+  Webhook webhook = 1;
+}
+
+message DeleteWebhookRequest {
+  string id = 1;
+}
+
+message DeleteWebhookResponse {}
+
+message RotateWebhookSecretRequest {
+  string id = 1;
+}
+
+message RotateWebhookSecretResponse {
+  // Shown once.
+  string signing_secret = 1;
+}
+
+message TestWebhookRequest {
+  string id = 1;
+}
+
+message TestWebhookResponse {
+  WebhookAttempt attempt = 1;
+}
+
+message ListWebhookAttemptsRequest {
+  string id = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListWebhookAttemptsResponse {
+  repeated WebhookAttempt attempts = 1;
+  string next_page_token = 2;
+}

@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/events.proto";
+
+// OutcomesService records and lists outcomes from a server backend. Devices
+// report outcomes through SdkService.TrackEvents.
+service OutcomesService {
+  // RecordOutcome records one outcome for a user or subscription and returns
+  // how SNS attributed it. Safe to retry: outcomes are deduped by id.
+  rpc RecordOutcome(RecordOutcomeRequest) returns (RecordOutcomeResponse);
+  // ListOutcomes lists recorded outcomes, newest first.
+  rpc ListOutcomes(ListOutcomesRequest) returns (ListOutcomesResponse);
+}
+
+message RecordOutcomeRequest {
+  OutcomeEvent outcome = 1;
+  // Who it belongs to.
+  oneof subject {
+    string external_id = 2;
+    string subscription_id = 3;
+  }
+}
+
+message RecordOutcomeResponse {
+  Attribution attribution = 1;
+  // The message it was attributed to, if any.
+  string message_id = 2;
+  // True when the outcome id was already recorded.
+  bool duplicate = 3;
+}
+
+// Outcome is a recorded outcome with who and how it was attributed.
+message Outcome {
+  OutcomeEvent event = 1;
+  string external_id = 2;
+  string device_id = 3;
+  // Where it was reported from: the SDK or the API.
+  OutcomeOrigin origin = 4;
+}
+
+// OutcomeOrigin is where an outcome was reported from.
+enum OutcomeOrigin {
+  OUTCOME_ORIGIN_UNSPECIFIED = 0;
+  OUTCOME_ORIGIN_SDK = 1;
+  OUTCOME_ORIGIN_API = 2;
+}
+
+message ListOutcomesRequest {
+  // Only outcomes with this name.
+  string name = 1;
+  // Only this user's outcomes.
+  string external_id = 2;
+  // Only outcomes attributed to this message.
+  string message_id = 3;
+  google.protobuf.Timestamp start_time = 4;
+  google.protobuf.Timestamp end_time = 5;
+  // At most 100; 0 means the server default.
+  int32 page_size = 6;
+  string page_token = 7;
+}
+
+message ListOutcomesResponse {
+  repeated Outcome outcomes = 1;
+  string next_page_token = 2;
+}

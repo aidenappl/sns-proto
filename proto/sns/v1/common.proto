@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package sns.v1;
+
+// Enumerations shared across the SNS contract.
+//
+// Every enum's zero value is UNSPECIFIED and means "not set". In sns-api's REST
+// API the same values are lowercase strings: the enum value with its prefix
+// removed (PLATFORM_IOS is "ios", INTERRUPTION_LEVEL_TIME_SENSITIVE is
+// "time-sensitive" where noted). Values are added, never removed or renumbered.
+
+// Platform is the operating system or runtime an app install runs on.
+// v1 delivers to iOS only; the other values exist so clients and servers agree
+// on them from day one (APL-621 Android, APL-622 web).
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_IOS = 1;
+  PLATFORM_IPADOS = 2;
+  PLATFORM_MACOS = 3;
+  PLATFORM_ANDROID = 4;
+  PLATFORM_WEB = 5;
+}
+
+// Provider is the push service a subscription is delivered through.
+enum Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  // Apple Push Notification service.
+  PROVIDER_APNS = 1;
+  // Firebase Cloud Messaging (not supported yet).
+  PROVIDER_FCM = 2;
+  // Web Push with VAPID (not supported yet).
+  PROVIDER_WEBPUSH = 3;
+}
+
+// TokenKind says what a subscription's token is.
+enum TokenKind {
+  TOKEN_KIND_UNSPECIFIED = 0;
+  // An APNs device token. v0's REST API calls it "apns_token".
+  TOKEN_KIND_APNS_DEVICE = 1;
+  // An FCM registration token (not supported yet).
+  TOKEN_KIND_FCM_REGISTRATION = 2;
+  // A Web Push endpoint URL (not supported yet).
+  TOKEN_KIND_WEBPUSH_ENDPOINT = 3;
+}
+
+// Environment is the provider environment a token or credential belongs to.
+enum Environment {
+  // Unknown. For a subscription SNS tries production, then sandbox once,
+  // and remembers the one the provider accepts.
+  ENVIRONMENT_UNSPECIFIED = 0;
+  ENVIRONMENT_SANDBOX = 1;
+  ENVIRONMENT_PRODUCTION = 2;
+  // Credentials only: a legacy key that serves both environments.
+  ENVIRONMENT_BOTH = 3;
+}
+
+// PayloadFormat is the payload shape an app build expects.
+enum PayloadFormat {
+  // The app's default (apps.default_payload_format).
+  PAYLOAD_FORMAT_UNSPECIFIED = 0;
+  // SNS's own payload: {"aps": ..., "sns": {"v": 1, "m": ..., "d": ...}}.
+  PAYLOAD_FORMAT_SNS = 1;
+  // OneSignal's wire format, for builds that still ship the OneSignal SDK.
+  PAYLOAD_FORMAT_ONESIGNAL = 2;
+}
+
+// SubscriptionStatus is whether SNS still delivers to a subscription.
+enum SubscriptionStatus {
+  SUBSCRIPTION_STATUS_UNSPECIFIED = 0;
+  SUBSCRIPTION_STATUS_ACTIVE = 1;
+  // The provider reported the token invalid (see invalid_reason).
+  SUBSCRIPTION_STATUS_INVALID = 2;
+}
+
+// Source records how a row entered SNS.
+enum Source {
+  SOURCE_UNSPECIFIED = 0;
+  // A server backend, through the API.
+  SOURCE_API = 1;
+  // An import (OneSignal export or a backfill).
+  SOURCE_IMPORT = 2;
+  // A device, through the SNS SDK.
+  SOURCE_SDK = 3;
+}
+
+// PermissionStatus is the OS notification permission, mapped from every
+// platform onto one vocabulary.
+enum PermissionStatus {
+  PERMISSION_STATUS_UNSPECIFIED = 0;
+  PERMISSION_STATUS_NOT_DETERMINED = 1;
+  PERMISSION_STATUS_DENIED = 2;
+  PERMISSION_STATUS_AUTHORIZED = 3;
+  PERMISSION_STATUS_PROVISIONAL = 4;
+  PERMISSION_STATUS_EPHEMERAL = 5;
+}
+
+// DeliveryStatus is where one delivery (one message to one subscription) is.
+enum DeliveryStatus {
+  DELIVERY_STATUS_UNSPECIFIED = 0;
+  DELIVERY_STATUS_QUEUED = 1;
+  DELIVERY_STATUS_SENDING = 2;
+  DELIVERY_STATUS_SENT = 3;
+  DELIVERY_STATUS_FAILED = 4;
+}
+
+// DeliveryOutcome is the normalized result of one provider attempt.
+enum DeliveryOutcome {
+  DELIVERY_OUTCOME_UNSPECIFIED = 0;
+  DELIVERY_OUTCOME_ACCEPTED = 1;
+  DELIVERY_OUTCOME_INVALID_TOKEN = 2;
+  DELIVERY_OUTCOME_CREDENTIAL_ERROR = 3;
+  DELIVERY_OUTCOME_PAYLOAD_ERROR = 4;
+  DELIVERY_OUTCOME_RETRY = 5;
+  DELIVERY_OUTCOME_EXPIRED = 6;
+  DELIVERY_OUTCOME_NO_CREDENTIAL = 7;
+}

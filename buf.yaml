@@ -1,0 +1,18 @@
+# buf v2 workspace for the SNS wire contract. See AGENTS.md before editing.
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    # Every STANDARD rule applies; nothing is excepted.
+    - STANDARD
+    # This is a public contract consumed by other repos and app binaries:
+    # every service and RPC must say what it does.
+    - COMMENT_SERVICE
+    - COMMENT_RPC
+breaking:
+  use:
+    # FILE is the strictest category: wire (binary and JSON) compatibility
+    # plus source compatibility of the generated code, so a contract bump
+    # never breaks sns-api, go-sns or an SDK at compile time either.
+    - FILE

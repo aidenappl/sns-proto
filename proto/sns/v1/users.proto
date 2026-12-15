@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/timestamp.proto";
+import "sns/v1/devices.proto";
+
+// UsersService reads and manages an app's users: the app's own user ids
+// (external ids) with their profile, devices, reachability and engagement.
+service UsersService {
+  // GetUser returns one user's profile.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  // ListUsers lists the app's users, most recently seen first.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  // UpdateUser sets a user's timezone, language and tags.
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  // DeleteUser removes a user with their devices, subscriptions and raw
+  // events.
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  // ListUserDevices lists the devices a user is linked to.
+  rpc ListUserDevices(ListUserDevicesRequest) returns (ListUserDevicesResponse);
+}
+
+// User is an app's user, keyed by the app's own id.
+message User {
+  string external_id = 1;
+  google.protobuf.Timestamp first_seen_at = 2;
+  google.protobuf.Timestamp last_seen_at = 3;
+  // IANA, e.g. "Australia/Sydney".
+  string timezone = 4;
+  // BCP 47, e.g. "en".
+  string language = 5;
+  map<string, string> tags = 6;
+  Reachability reachability = 7;
+  Engagement engagement = 8;
+  int32 device_count = 9;
+  int32 active_subscription_count = 10;
+}
+
+// Reachability is whether a user can receive a push right now.
+message Reachability {
+  bool reachable = 1;
+  // Why not, when reachable is false.
+  UnreachableReason reason = 2;
+}
+
+// UnreachableReason says why a user can't receive a push.
+enum UnreachableReason {
+  UNREACHABLE_REASON_UNSPECIFIED = 0;
+  UNREACHABLE_REASON_NO_DEVICES = 1;
+  UNREACHABLE_REASON_NO_SUBSCRIPTIONS = 2;
+  UNREACHABLE_REASON_PERMISSION_DENIED = 3;
+  UNREACHABLE_REASON_OPTED_OUT = 4;
+  UNREACHABLE_REASON_ALL_INVALID = 5;
+}
+
+// Engagement counts a user's interactions over rolling windows.
+message Engagement {
+  EngagementWindow last_7_days = 1;
+  EngagementWindow last_30_days = 2;
+  EngagementWindow last_90_days = 3;
+  google.protobuf.Timestamp last_opened_at = 4;
+  google.protobuf.Timestamp last_action_at = 5;
+  google.protobuf.Timestamp last_outcome_at = 6;
+}
+
+// EngagementWindow is one window's counts.
+message EngagementWindow {
+  int64 delivered = 1;
+  int64 opened = 2;
+  int64 actioned = 3;
+}
+
+message GetUserRequest {
+  string external_id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message ListUsersRequest {
+  // Only users with this tag key set.
+  string tag = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  string next_page_token = 2;
+}
+
+message UpdateUserRequest {
+  string external_id = 1;
+  // Unset leaves it unchanged.
+  optional string timezone = 2;
+  // Unset leaves it unchanged.
+  optional string language = 3;
+  // Tags to add or overwrite.
+  map<string, string> set_tags = 4;
+  // Tag keys to remove.
+  repeated string remove_tags = 5;
+}
+
+message UpdateUserResponse {
+  User user = 1;
+}
+
+message DeleteUserRequest {
+  string external_id = 1;
+}
+
+message DeleteUserResponse {}
+
+message ListUserDevicesRequest {
+  string external_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListUserDevicesResponse {
+  repeated Device devices = 1;
+  string next_page_token = 2;
+}

@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/struct.proto";
+
+// Content is the platform-neutral message contract (APL-609). Renderers turn it
+// into each provider's payload; only the per-platform override blocks
+// (ios, android, web) are platform-shaped.
+//
+// It accepts everything sns-api v0's REST "content" object accepts, with the
+// same limits:
+//   - an alert needs a title or a body; a background message carries data
+//     only (no title, subtitle, body, media or actions)
+//   - url, media.url and action urls are absolute URLs of at most 2048 bytes;
+//     media.url is https
+//   - at most 3 actions, with unique ids
+//   - collapse_key is at most 64 bytes
+//   - ttl_seconds is between 0 and 2419200 (28 days)
+//   - data.sns is reserved for SNS
+// The rendered payload is size-checked when the message is accepted (4 KB for
+// APNs), so an oversize message fails the call, not the delivery.
+//
+// Field numbers: 1-29 are the platform-neutral core, 30-39 the per-platform
+// override blocks (30 ios, 31 android, 32 web; 33-39 are kept for future
+// platforms and are deliberately not `reserved`, see AGENTS.md).
+message Content {
+  string title = 1;
+  string subtitle = 2;
+  string body = 3;
+  // Opens when the notification is tapped: a deep link or an https URL.
+  string url = 4;
+  Media media = 5;
+  // At most 3, shown in order.
+  repeated Action actions = 6;
+  // Groups notifications in the notification center.
+  string thread_key = 7;
+  // Replaces an earlier notification with the same key.
+  string collapse_key = 8;
+  // Names an action set the app registered (UNNotificationCategory on iOS).
+  string category = 9;
+  // App data delivered with the notification (a JSON object).
+  google.protobuf.Struct data = 10;
+  // How long the provider keeps trying. Unset: the provider's default.
+  // 0: deliver now or drop.
+  optional int32 ttl_seconds = 11;
+  // Unspecified means high for alerts and normal for background messages.
+  Priority priority = 12;
+  // Unspecified means alert.
+  Kind kind = 13;
+  // Wakes the app in the background alongside an alert.
+  bool content_available = 14;
+  Badge badge = 15;
+  // Who a conversation-style notification is from.
+  Sender sender = 16;
+
+  // Per-platform overrides, applied on top of the core fields.
+  IosOptions ios = 30;
+  // Not supported yet: v1 answers InvalidArgument when it is set.
+  AndroidOptions android = 31;
+  // Not supported yet: v1 answers InvalidArgument when it is set.
+  WebOptions web = 32;
+  // 33-39: future platform override blocks take the next free number here.
+}
+
+// Kind is what a message does on the device.
+enum Kind {
+  KIND_UNSPECIFIED = 0;
+  // A visible notification.
+  KIND_ALERT = 1;
+  // A silent push that wakes the app with data only. Never delivered to web.
+  KIND_BACKGROUND = 2;
+}
+
+// Priority is the provider delivery priority.
+enum Priority {
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_HIGH = 1;
+  PRIORITY_NORMAL = 2;
+}
+
+// Media is an attachment shown with the notification.
+message Media {
+  MediaType type = 1;
+  // An https URL.
+  string url = 2;
+}
+
+// MediaType is the kind of attachment.
+enum MediaType {
+  MEDIA_TYPE_UNSPECIFIED = 0;
+  MEDIA_TYPE_IMAGE = 1;
+  MEDIA_TYPE_GIF = 2;
+  MEDIA_TYPE_AUDIO = 3;
+  MEDIA_TYPE_VIDEO = 4;
+}
+
+// Action is a notification button.
+message Action {
+  // Unique within the message. Interaction events report it.
+  string id = 1;
+  string title = 2;
+  // Unspecified means default.
+  ActionType type = 3;
+  // Opens when the button is tapped: a deep link or an https URL.
+  string url = 4;
+}
+
+// ActionType is how a button behaves.
+enum ActionType {
+  ACTION_TYPE_UNSPECIFIED = 0;
+  ACTION_TYPE_DEFAULT = 1;
+  ACTION_TYPE_DESTRUCTIVE = 2;
+  // Asks for a text reply. SNS records that a reply happened, never its text.
+  ACTION_TYPE_TEXT_INPUT = 3;
+  // Requires the device to be unlocked.
+  ACTION_TYPE_AUTH_REQUIRED = 4;
+}
+
+// Badge sets or increments the app icon badge.
+message Badge {
+  oneof value {
+    // Set the badge to this number (0 clears it).
+    int32 set = 1;
+    // Add this to the subscription's badge counter, which the SDK resets.
+    int32 increment = 2;
+  }
+}
+
+// Sender makes a notification conversation-style (a message from a person).
+message Sender {
+  // The app's stable id for the sender.
+  string id = 1;
+  string display_name = 2;
+  // An https URL of the sender's avatar.
+  string avatar_url = 3;
+}
+
+// IosOptions are Apple-platform overrides.
+message IosOptions {
+  InterruptionLevel interruption_level = 1;
+  // Between 0 and 1: how the system ranks it in a notification summary.
+  optional double relevance_score = 2;
+  // A sound file in the app bundle, or "default".
+  string sound = 3;
+  // The summary argument for grouped notifications.
+  string summary_arg = 4;
+}
+
+// InterruptionLevel is iOS's notification interruption level.
+// REST strings: passive, active, time-sensitive, critical.
+enum InterruptionLevel {
+  INTERRUPTION_LEVEL_UNSPECIFIED = 0;
+  INTERRUPTION_LEVEL_PASSIVE = 1;
+  INTERRUPTION_LEVEL_ACTIVE = 2;
+  INTERRUPTION_LEVEL_TIME_SENSITIVE = 3;
+  INTERRUPTION_LEVEL_CRITICAL = 4;
+}
+
+// AndroidOptions will hold Android overrides (APL-621). Not supported yet:
+// SNS answers InvalidArgument when Content.android is set, so nobody relies on
+// it being ignored. Fields are added here when Android ships.
+message AndroidOptions {}
+
+// WebOptions will hold Web Push overrides (APL-622). Not supported yet:
+// SNS answers InvalidArgument when Content.web is set, so nobody relies on it
+// being ignored. Fields are added here when web push ships.
+message WebOptions {}

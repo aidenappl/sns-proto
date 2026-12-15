@@ -1,0 +1,20 @@
+# Generates the Go module committed under gen/go. Run `buf generate` from the
+# repo root; CI fails if the committed code is out of date.
+#
+# The plugins are Go tools pinned in go.mod, so the generator versions always
+# match the google.golang.org/protobuf and connectrpc.com/connect runtimes the
+# generated code imports.
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/aidenappl/sns-proto/gen/go
+plugins:
+  - local: ["go", "tool", "protoc-gen-go"]
+    out: gen/go
+    opt: paths=source_relative
+  - local: ["go", "tool", "protoc-gen-connect-go"]
+    out: gen/go
+    opt: paths=source_relative
