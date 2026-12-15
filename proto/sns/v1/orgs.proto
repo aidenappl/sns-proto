@@ -2,10 +2,14 @@ syntax = "proto3";
 
 package sns.v1;
 
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
 
-// OrgsService administers tenants (orgs). Admin only: platform admins and
-// org owners and admins, never an app-scoped `sns_` key.
+// OrgsService administers tenants (orgs), their members and their invites.
+// Admin credentials only (the platform admin token or an `snp_` personal
+// token), never an app-scoped `sns_` key. Each RPC needs the permission it
+// names in the org; an org outside the caller's reach is NOT_FOUND.
 service OrgsService {
   // CreateOrg creates an org.
   rpc CreateOrg(CreateOrgRequest) returns (CreateOrgResponse);
@@ -15,6 +19,27 @@ service OrgsService {
   rpc ListOrgs(ListOrgsRequest) returns (ListOrgsResponse);
   // UpdateOrg renames an org.
   rpc UpdateOrg(UpdateOrgRequest) returns (UpdateOrgResponse);
+  // ListMembers lists an org's members. Needs read.
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse);
+  // SetMember adds an account to an org or changes its role. Needs
+  // manage_org. A platform admin may add any account; an org admin changes
+  // the roles of existing members and invites everyone else
+  // (CreateInvite). Granting or removing owner needs manage_owners, and an
+  // org always keeps at least one owner (FAILED_PRECONDITION otherwise).
+  rpc SetMember(SetMemberRequest) returns (SetMemberResponse);
+  // RemoveMember takes an account out of an org. Needs manage_org, and
+  // manage_owners to remove an owner; the last owner cannot be removed.
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  // CreateInvite invites an email address to an org with a role. It is
+  // accepted when an account with that email is created or approved (and,
+  // with single sign-on, when one signs in). Needs manage_org, and
+  // manage_owners to invite an owner.
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  // ListInvites lists an org's invites, open, accepted, revoked and expired.
+  // Needs manage_org.
+  rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse);
+  // RevokeInvite withdraws an open invite. Needs manage_org.
+  rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse);
 }
 
 // Org is a tenant: it owns apps, members, keys and credentials.
@@ -64,4 +89,127 @@ message UpdateOrgRequest {
 
 message UpdateOrgResponse {
   Org org = 1;
+}
+
+// Member is an account's membership of one org.
+message Member {
+  // The account's id.
+  string account_id = 1;
+  string email = 2;
+  string name = 3;
+  OrgRole role = 4;
+  // When the account joined the org.
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// Invite asks whoever has an SNS account with email to join an org with role.
+message Invite {
+  string id = 1;
+  // The org's id.
+  string org_id = 2;
+  string email = 3;
+  OrgRole role = 4;
+  // Who created the invite.
+  Actor invited_by = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  // Set when an account with the email joined the org through it.
+  google.protobuf.Timestamp accepted_at = 7;
+  // Set when it was withdrawn.
+  google.protobuf.Timestamp revoked_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// Actor is who did something, as the audit log records it.
+message Actor {
+  ActorKind kind = 1;
+  // The account's or server key's id, or the job's name for
+  // ACTOR_KIND_SYSTEM. Empty for the platform admin token.
+  string id = 2;
+  // The `snp_` personal token's id, when an account acted through one.
+  string personal_token_id = 3;
+}
+
+// ActorKind is the kind of credential behind an Actor.
+enum ActorKind {
+  ACTOR_KIND_UNSPECIFIED = 0;
+  // The platform admin token (bootstrap and operations).
+  ACTOR_KIND_ADMIN_TOKEN = 1;
+  // An account, through an `snp_` personal token or a session.
+  ACTOR_KIND_ACCOUNT = 2;
+  // An app's `sns_` server key.
+  ACTOR_KIND_SERVER_KEY = 3;
+  // SNS itself: a scheduled job or the delivery worker.
+  ACTOR_KIND_SYSTEM = 4;
+}
+
+message ListMembersRequest {
+  // The org's id or slug.
+  string org = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+  string next_page_token = 2;
+}
+
+message SetMemberRequest {
+  // The org's id or slug.
+  string org = 1;
+  // The account's id or email.
+  string account = 2;
+  OrgRole role = 3;
+}
+
+message SetMemberResponse {
+  Member member = 1;
+}
+
+message RemoveMemberRequest {
+  // The org's id or slug.
+  string org = 1;
+  // The account's id or email.
+  string account = 2;
+}
+
+message RemoveMemberResponse {}
+
+message CreateInviteRequest {
+  // The org's id or slug.
+  string org = 1;
+  string email = 2;
+  OrgRole role = 3;
+  // How long the invite stays open, in whole days. Unset means 7 days; at
+  // most 30.
+  google.protobuf.Duration expires_in = 4;
+}
+
+message CreateInviteResponse {
+  Invite invite = 1;
+}
+
+message ListInvitesRequest {
+  // The org's id or slug.
+  string org = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListInvitesResponse {
+  repeated Invite invites = 1;
+  string next_page_token = 2;
+}
+
+message RevokeInviteRequest {
+  // The org's id or slug.
+  string org = 1;
+  // The invite's id.
+  string id = 2;
+}
+
+message RevokeInviteResponse {
+  Invite invite = 1;
 }

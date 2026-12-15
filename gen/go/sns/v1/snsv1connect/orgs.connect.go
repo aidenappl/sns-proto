@@ -41,6 +41,21 @@ const (
 	OrgsServiceListOrgsProcedure = "/sns.v1.OrgsService/ListOrgs"
 	// OrgsServiceUpdateOrgProcedure is the fully-qualified name of the OrgsService's UpdateOrg RPC.
 	OrgsServiceUpdateOrgProcedure = "/sns.v1.OrgsService/UpdateOrg"
+	// OrgsServiceListMembersProcedure is the fully-qualified name of the OrgsService's ListMembers RPC.
+	OrgsServiceListMembersProcedure = "/sns.v1.OrgsService/ListMembers"
+	// OrgsServiceSetMemberProcedure is the fully-qualified name of the OrgsService's SetMember RPC.
+	OrgsServiceSetMemberProcedure = "/sns.v1.OrgsService/SetMember"
+	// OrgsServiceRemoveMemberProcedure is the fully-qualified name of the OrgsService's RemoveMember
+	// RPC.
+	OrgsServiceRemoveMemberProcedure = "/sns.v1.OrgsService/RemoveMember"
+	// OrgsServiceCreateInviteProcedure is the fully-qualified name of the OrgsService's CreateInvite
+	// RPC.
+	OrgsServiceCreateInviteProcedure = "/sns.v1.OrgsService/CreateInvite"
+	// OrgsServiceListInvitesProcedure is the fully-qualified name of the OrgsService's ListInvites RPC.
+	OrgsServiceListInvitesProcedure = "/sns.v1.OrgsService/ListInvites"
+	// OrgsServiceRevokeInviteProcedure is the fully-qualified name of the OrgsService's RevokeInvite
+	// RPC.
+	OrgsServiceRevokeInviteProcedure = "/sns.v1.OrgsService/RevokeInvite"
 )
 
 // OrgsServiceClient is a client for the sns.v1.OrgsService service.
@@ -53,6 +68,27 @@ type OrgsServiceClient interface {
 	ListOrgs(context.Context, *connect.Request[v1.ListOrgsRequest]) (*connect.Response[v1.ListOrgsResponse], error)
 	// UpdateOrg renames an org.
 	UpdateOrg(context.Context, *connect.Request[v1.UpdateOrgRequest]) (*connect.Response[v1.UpdateOrgResponse], error)
+	// ListMembers lists an org's members. Needs read.
+	ListMembers(context.Context, *connect.Request[v1.ListMembersRequest]) (*connect.Response[v1.ListMembersResponse], error)
+	// SetMember adds an account to an org or changes its role. Needs
+	// manage_org. A platform admin may add any account; an org admin changes
+	// the roles of existing members and invites everyone else
+	// (CreateInvite). Granting or removing owner needs manage_owners, and an
+	// org always keeps at least one owner (FAILED_PRECONDITION otherwise).
+	SetMember(context.Context, *connect.Request[v1.SetMemberRequest]) (*connect.Response[v1.SetMemberResponse], error)
+	// RemoveMember takes an account out of an org. Needs manage_org, and
+	// manage_owners to remove an owner; the last owner cannot be removed.
+	RemoveMember(context.Context, *connect.Request[v1.RemoveMemberRequest]) (*connect.Response[v1.RemoveMemberResponse], error)
+	// CreateInvite invites an email address to an org with a role. It is
+	// accepted when an account with that email is created or approved (and,
+	// with single sign-on, when one signs in). Needs manage_org, and
+	// manage_owners to invite an owner.
+	CreateInvite(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
+	// ListInvites lists an org's invites, open, accepted, revoked and expired.
+	// Needs manage_org.
+	ListInvites(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
+	// RevokeInvite withdraws an open invite. Needs manage_org.
+	RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
 }
 
 // NewOrgsServiceClient constructs a client for the sns.v1.OrgsService service. By default, it uses
@@ -90,15 +126,57 @@ func NewOrgsServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(orgsServiceMethods.ByName("UpdateOrg")),
 			connect.WithClientOptions(opts...),
 		),
+		listMembers: connect.NewClient[v1.ListMembersRequest, v1.ListMembersResponse](
+			httpClient,
+			baseURL+OrgsServiceListMembersProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("ListMembers")),
+			connect.WithClientOptions(opts...),
+		),
+		setMember: connect.NewClient[v1.SetMemberRequest, v1.SetMemberResponse](
+			httpClient,
+			baseURL+OrgsServiceSetMemberProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("SetMember")),
+			connect.WithClientOptions(opts...),
+		),
+		removeMember: connect.NewClient[v1.RemoveMemberRequest, v1.RemoveMemberResponse](
+			httpClient,
+			baseURL+OrgsServiceRemoveMemberProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("RemoveMember")),
+			connect.WithClientOptions(opts...),
+		),
+		createInvite: connect.NewClient[v1.CreateInviteRequest, v1.CreateInviteResponse](
+			httpClient,
+			baseURL+OrgsServiceCreateInviteProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("CreateInvite")),
+			connect.WithClientOptions(opts...),
+		),
+		listInvites: connect.NewClient[v1.ListInvitesRequest, v1.ListInvitesResponse](
+			httpClient,
+			baseURL+OrgsServiceListInvitesProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("ListInvites")),
+			connect.WithClientOptions(opts...),
+		),
+		revokeInvite: connect.NewClient[v1.RevokeInviteRequest, v1.RevokeInviteResponse](
+			httpClient,
+			baseURL+OrgsServiceRevokeInviteProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("RevokeInvite")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // orgsServiceClient implements OrgsServiceClient.
 type orgsServiceClient struct {
-	createOrg *connect.Client[v1.CreateOrgRequest, v1.CreateOrgResponse]
-	getOrg    *connect.Client[v1.GetOrgRequest, v1.GetOrgResponse]
-	listOrgs  *connect.Client[v1.ListOrgsRequest, v1.ListOrgsResponse]
-	updateOrg *connect.Client[v1.UpdateOrgRequest, v1.UpdateOrgResponse]
+	createOrg    *connect.Client[v1.CreateOrgRequest, v1.CreateOrgResponse]
+	getOrg       *connect.Client[v1.GetOrgRequest, v1.GetOrgResponse]
+	listOrgs     *connect.Client[v1.ListOrgsRequest, v1.ListOrgsResponse]
+	updateOrg    *connect.Client[v1.UpdateOrgRequest, v1.UpdateOrgResponse]
+	listMembers  *connect.Client[v1.ListMembersRequest, v1.ListMembersResponse]
+	setMember    *connect.Client[v1.SetMemberRequest, v1.SetMemberResponse]
+	removeMember *connect.Client[v1.RemoveMemberRequest, v1.RemoveMemberResponse]
+	createInvite *connect.Client[v1.CreateInviteRequest, v1.CreateInviteResponse]
+	listInvites  *connect.Client[v1.ListInvitesRequest, v1.ListInvitesResponse]
+	revokeInvite *connect.Client[v1.RevokeInviteRequest, v1.RevokeInviteResponse]
 }
 
 // CreateOrg calls sns.v1.OrgsService.CreateOrg.
@@ -121,6 +199,36 @@ func (c *orgsServiceClient) UpdateOrg(ctx context.Context, req *connect.Request[
 	return c.updateOrg.CallUnary(ctx, req)
 }
 
+// ListMembers calls sns.v1.OrgsService.ListMembers.
+func (c *orgsServiceClient) ListMembers(ctx context.Context, req *connect.Request[v1.ListMembersRequest]) (*connect.Response[v1.ListMembersResponse], error) {
+	return c.listMembers.CallUnary(ctx, req)
+}
+
+// SetMember calls sns.v1.OrgsService.SetMember.
+func (c *orgsServiceClient) SetMember(ctx context.Context, req *connect.Request[v1.SetMemberRequest]) (*connect.Response[v1.SetMemberResponse], error) {
+	return c.setMember.CallUnary(ctx, req)
+}
+
+// RemoveMember calls sns.v1.OrgsService.RemoveMember.
+func (c *orgsServiceClient) RemoveMember(ctx context.Context, req *connect.Request[v1.RemoveMemberRequest]) (*connect.Response[v1.RemoveMemberResponse], error) {
+	return c.removeMember.CallUnary(ctx, req)
+}
+
+// CreateInvite calls sns.v1.OrgsService.CreateInvite.
+func (c *orgsServiceClient) CreateInvite(ctx context.Context, req *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error) {
+	return c.createInvite.CallUnary(ctx, req)
+}
+
+// ListInvites calls sns.v1.OrgsService.ListInvites.
+func (c *orgsServiceClient) ListInvites(ctx context.Context, req *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error) {
+	return c.listInvites.CallUnary(ctx, req)
+}
+
+// RevokeInvite calls sns.v1.OrgsService.RevokeInvite.
+func (c *orgsServiceClient) RevokeInvite(ctx context.Context, req *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error) {
+	return c.revokeInvite.CallUnary(ctx, req)
+}
+
 // OrgsServiceHandler is an implementation of the sns.v1.OrgsService service.
 type OrgsServiceHandler interface {
 	// CreateOrg creates an org.
@@ -131,6 +239,27 @@ type OrgsServiceHandler interface {
 	ListOrgs(context.Context, *connect.Request[v1.ListOrgsRequest]) (*connect.Response[v1.ListOrgsResponse], error)
 	// UpdateOrg renames an org.
 	UpdateOrg(context.Context, *connect.Request[v1.UpdateOrgRequest]) (*connect.Response[v1.UpdateOrgResponse], error)
+	// ListMembers lists an org's members. Needs read.
+	ListMembers(context.Context, *connect.Request[v1.ListMembersRequest]) (*connect.Response[v1.ListMembersResponse], error)
+	// SetMember adds an account to an org or changes its role. Needs
+	// manage_org. A platform admin may add any account; an org admin changes
+	// the roles of existing members and invites everyone else
+	// (CreateInvite). Granting or removing owner needs manage_owners, and an
+	// org always keeps at least one owner (FAILED_PRECONDITION otherwise).
+	SetMember(context.Context, *connect.Request[v1.SetMemberRequest]) (*connect.Response[v1.SetMemberResponse], error)
+	// RemoveMember takes an account out of an org. Needs manage_org, and
+	// manage_owners to remove an owner; the last owner cannot be removed.
+	RemoveMember(context.Context, *connect.Request[v1.RemoveMemberRequest]) (*connect.Response[v1.RemoveMemberResponse], error)
+	// CreateInvite invites an email address to an org with a role. It is
+	// accepted when an account with that email is created or approved (and,
+	// with single sign-on, when one signs in). Needs manage_org, and
+	// manage_owners to invite an owner.
+	CreateInvite(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
+	// ListInvites lists an org's invites, open, accepted, revoked and expired.
+	// Needs manage_org.
+	ListInvites(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
+	// RevokeInvite withdraws an open invite. Needs manage_org.
+	RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
 }
 
 // NewOrgsServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -164,6 +293,42 @@ func NewOrgsServiceHandler(svc OrgsServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(orgsServiceMethods.ByName("UpdateOrg")),
 		connect.WithHandlerOptions(opts...),
 	)
+	orgsServiceListMembersHandler := connect.NewUnaryHandler(
+		OrgsServiceListMembersProcedure,
+		svc.ListMembers,
+		connect.WithSchema(orgsServiceMethods.ByName("ListMembers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	orgsServiceSetMemberHandler := connect.NewUnaryHandler(
+		OrgsServiceSetMemberProcedure,
+		svc.SetMember,
+		connect.WithSchema(orgsServiceMethods.ByName("SetMember")),
+		connect.WithHandlerOptions(opts...),
+	)
+	orgsServiceRemoveMemberHandler := connect.NewUnaryHandler(
+		OrgsServiceRemoveMemberProcedure,
+		svc.RemoveMember,
+		connect.WithSchema(orgsServiceMethods.ByName("RemoveMember")),
+		connect.WithHandlerOptions(opts...),
+	)
+	orgsServiceCreateInviteHandler := connect.NewUnaryHandler(
+		OrgsServiceCreateInviteProcedure,
+		svc.CreateInvite,
+		connect.WithSchema(orgsServiceMethods.ByName("CreateInvite")),
+		connect.WithHandlerOptions(opts...),
+	)
+	orgsServiceListInvitesHandler := connect.NewUnaryHandler(
+		OrgsServiceListInvitesProcedure,
+		svc.ListInvites,
+		connect.WithSchema(orgsServiceMethods.ByName("ListInvites")),
+		connect.WithHandlerOptions(opts...),
+	)
+	orgsServiceRevokeInviteHandler := connect.NewUnaryHandler(
+		OrgsServiceRevokeInviteProcedure,
+		svc.RevokeInvite,
+		connect.WithSchema(orgsServiceMethods.ByName("RevokeInvite")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/sns.v1.OrgsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case OrgsServiceCreateOrgProcedure:
@@ -174,6 +339,18 @@ func NewOrgsServiceHandler(svc OrgsServiceHandler, opts ...connect.HandlerOption
 			orgsServiceListOrgsHandler.ServeHTTP(w, r)
 		case OrgsServiceUpdateOrgProcedure:
 			orgsServiceUpdateOrgHandler.ServeHTTP(w, r)
+		case OrgsServiceListMembersProcedure:
+			orgsServiceListMembersHandler.ServeHTTP(w, r)
+		case OrgsServiceSetMemberProcedure:
+			orgsServiceSetMemberHandler.ServeHTTP(w, r)
+		case OrgsServiceRemoveMemberProcedure:
+			orgsServiceRemoveMemberHandler.ServeHTTP(w, r)
+		case OrgsServiceCreateInviteProcedure:
+			orgsServiceCreateInviteHandler.ServeHTTP(w, r)
+		case OrgsServiceListInvitesProcedure:
+			orgsServiceListInvitesHandler.ServeHTTP(w, r)
+		case OrgsServiceRevokeInviteProcedure:
+			orgsServiceRevokeInviteHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -197,4 +374,28 @@ func (UnimplementedOrgsServiceHandler) ListOrgs(context.Context, *connect.Reques
 
 func (UnimplementedOrgsServiceHandler) UpdateOrg(context.Context, *connect.Request[v1.UpdateOrgRequest]) (*connect.Response[v1.UpdateOrgResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.UpdateOrg is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) ListMembers(context.Context, *connect.Request[v1.ListMembersRequest]) (*connect.Response[v1.ListMembersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.ListMembers is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) SetMember(context.Context, *connect.Request[v1.SetMemberRequest]) (*connect.Response[v1.SetMemberResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.SetMember is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) RemoveMember(context.Context, *connect.Request[v1.RemoveMemberRequest]) (*connect.Response[v1.RemoveMemberResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.RemoveMember is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) CreateInvite(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.CreateInvite is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) ListInvites(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.ListInvites is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.RevokeInvite is not implemented"))
 }

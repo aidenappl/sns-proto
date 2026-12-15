@@ -17,7 +17,7 @@ all run on every PR (`.github/workflows/ci.yml`).
 
 | Path | What |
 |---|---|
-| `proto/sns/v1/*.proto` | The contract. One file per service, plus `common.proto` (shared enums), `content.proto` (the message contract), `devices.proto` |
+| `proto/sns/v1/*.proto` | The contract. One file per service, plus `common.proto` (shared enums, including `OrgRole` and `OrgPermission`), `content.proto` (the message contract), `devices.proto` |
 | `buf.yaml` | buf v2 workspace: lint `STANDARD` + `COMMENT_SERVICE` + `COMMENT_RPC`, breaking `FILE` |
 | `buf.gen.yaml` | Go generation (protoc-gen-go + protoc-gen-connect-go) into `gen/go` |
 | `gen/go/sns/v1` | Generated, committed. Package `snsv1` (messages) and `snsv1connect` (Connect clients and handlers). Never edit by hand |
@@ -28,7 +28,11 @@ all run on every PR (`.github/workflows/ci.yml`).
 Services: `MessagesService`, `UsersService`, `SubscriptionsService`,
 `AnalyticsService`, `OutcomesService`, `WebhooksService`, `EventsService`
 (server-streaming `WatchEvents`), `SdkService` (device-facing), and the admin
-`OrgsService` and `AppsService`.
+`OrgsService` (orgs, members, invites), `AppsService` and `AccountsService`
+(GetMe, SNS's own accounts and their `snp_` personal tokens). `accounts.proto`
+imports `orgs.proto` (`Invite`, `Actor`), so `orgs.proto` must never import
+`accounts.proto`: protobuf refuses import cycles. A type both need goes in
+`common.proto`.
 
 ## Commands
 
@@ -89,6 +93,9 @@ sns-api, go-sns or an SDK at compile time either.
   either can grow.
 - Enum values are prefixed with the enum name. In sns-api's REST API the same
   values are lowercase strings without the prefix (`PLATFORM_IOS` is `ios`).
+  Exceptions are noted on the value: `INTERRUPTION_LEVEL_TIME_SENSITIVE` is
+  `time-sensitive`, `ORG_PERMISSION_SEND_TEST` and
+  `PERSONAL_TOKEN_SCOPE_SEND_TEST` are `send:test`.
 - Ids are strings (UUIDs; never auto-increment ints). Times are
   `google.protobuf.Timestamp`, durations `google.protobuf.Duration`.
 - Lists page with `page_size`, `page_token` and `next_page_token`.
@@ -101,10 +108,14 @@ sns-api, go-sns or an SDK at compile time either.
   30-39, and nothing there is `reserved`.
 - No response (or anything it embeds) has a field named `token`,
   `private_key_pem`, `vendor_id` or `identity_token`: tokens and keys go in and
-  never come out. The only secrets a response carries are shown once at
-  creation: `CreateApiKeyResponse.key` and
+  never come out. That is why a personal token is `personal_token`, never
+  `token`.
+- The only secrets a response carries are shown once at creation, and the
+  test (`shownOnce`) allows each name only on its creating response:
+  `CreateApiKeyResponse.key`, `CreatePersonalTokenResponse.secret`, and
   `CreateWebhookResponse.signing_secret` /
-  `RotateWebhookSecretResponse.signing_secret`.
+  `RotateWebhookSecretResponse.signing_secret`. A new one must be added there
+  and here.
 
 Update the test when you add a service (it counts them) or a v0 field.
 

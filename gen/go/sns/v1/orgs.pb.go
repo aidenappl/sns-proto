@@ -9,6 +9,7 @@ package snsv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -21,6 +22,66 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// ActorKind is the kind of credential behind an Actor.
+type ActorKind int32
+
+const (
+	ActorKind_ACTOR_KIND_UNSPECIFIED ActorKind = 0
+	// The platform admin token (bootstrap and operations).
+	ActorKind_ACTOR_KIND_ADMIN_TOKEN ActorKind = 1
+	// An account, through an `snp_` personal token or a session.
+	ActorKind_ACTOR_KIND_ACCOUNT ActorKind = 2
+	// An app's `sns_` server key.
+	ActorKind_ACTOR_KIND_SERVER_KEY ActorKind = 3
+	// SNS itself: a scheduled job or the delivery worker.
+	ActorKind_ACTOR_KIND_SYSTEM ActorKind = 4
+)
+
+// Enum value maps for ActorKind.
+var (
+	ActorKind_name = map[int32]string{
+		0: "ACTOR_KIND_UNSPECIFIED",
+		1: "ACTOR_KIND_ADMIN_TOKEN",
+		2: "ACTOR_KIND_ACCOUNT",
+		3: "ACTOR_KIND_SERVER_KEY",
+		4: "ACTOR_KIND_SYSTEM",
+	}
+	ActorKind_value = map[string]int32{
+		"ACTOR_KIND_UNSPECIFIED": 0,
+		"ACTOR_KIND_ADMIN_TOKEN": 1,
+		"ACTOR_KIND_ACCOUNT":     2,
+		"ACTOR_KIND_SERVER_KEY":  3,
+		"ACTOR_KIND_SYSTEM":      4,
+	}
+)
+
+func (x ActorKind) Enum() *ActorKind {
+	p := new(ActorKind)
+	*p = x
+	return p
+}
+
+func (x ActorKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ActorKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_sns_v1_orgs_proto_enumTypes[0].Descriptor()
+}
+
+func (ActorKind) Type() protoreflect.EnumType {
+	return &file_sns_v1_orgs_proto_enumTypes[0]
+}
+
+func (x ActorKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ActorKind.Descriptor instead.
+func (ActorKind) EnumDescriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{0}
+}
 
 // Org is a tenant: it owns apps, members, keys and credentials.
 type Org struct {
@@ -480,11 +541,904 @@ func (x *UpdateOrgResponse) GetOrg() *Org {
 	return nil
 }
 
+// Member is an account's membership of one org.
+type Member struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The account's id.
+	AccountId string  `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Email     string  `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Name      string  `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Role      OrgRole `protobuf:"varint,4,opt,name=role,proto3,enum=sns.v1.OrgRole" json:"role,omitempty"`
+	// When the account joined the org.
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Member) Reset() {
+	*x = Member{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Member) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Member) ProtoMessage() {}
+
+func (x *Member) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Member.ProtoReflect.Descriptor instead.
+func (*Member) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Member) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *Member) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *Member) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Member) GetRole() OrgRole {
+	if x != nil {
+		return x.Role
+	}
+	return OrgRole_ORG_ROLE_UNSPECIFIED
+}
+
+func (x *Member) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// Invite asks whoever has an SNS account with email to join an org with role.
+type Invite struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The org's id.
+	OrgId string  `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	Email string  `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Role  OrgRole `protobuf:"varint,4,opt,name=role,proto3,enum=sns.v1.OrgRole" json:"role,omitempty"`
+	// Who created the invite.
+	InvitedBy *Actor                 `protobuf:"bytes,5,opt,name=invited_by,json=invitedBy,proto3" json:"invited_by,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Set when an account with the email joined the org through it.
+	AcceptedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=accepted_at,json=acceptedAt,proto3" json:"accepted_at,omitempty"`
+	// Set when it was withdrawn.
+	RevokedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Invite) Reset() {
+	*x = Invite{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Invite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Invite) ProtoMessage() {}
+
+func (x *Invite) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Invite.ProtoReflect.Descriptor instead.
+func (*Invite) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *Invite) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Invite) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
+func (x *Invite) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *Invite) GetRole() OrgRole {
+	if x != nil {
+		return x.Role
+	}
+	return OrgRole_ORG_ROLE_UNSPECIFIED
+}
+
+func (x *Invite) GetInvitedBy() *Actor {
+	if x != nil {
+		return x.InvitedBy
+	}
+	return nil
+}
+
+func (x *Invite) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *Invite) GetAcceptedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AcceptedAt
+	}
+	return nil
+}
+
+func (x *Invite) GetRevokedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RevokedAt
+	}
+	return nil
+}
+
+func (x *Invite) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// Actor is who did something, as the audit log records it.
+type Actor struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  ActorKind              `protobuf:"varint,1,opt,name=kind,proto3,enum=sns.v1.ActorKind" json:"kind,omitempty"`
+	// The account's or server key's id, or the job's name for
+	// ACTOR_KIND_SYSTEM. Empty for the platform admin token.
+	Id string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	// The `snp_` personal token's id, when an account acted through one.
+	PersonalTokenId string `protobuf:"bytes,3,opt,name=personal_token_id,json=personalTokenId,proto3" json:"personal_token_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Actor) Reset() {
+	*x = Actor{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Actor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Actor) ProtoMessage() {}
+
+func (x *Actor) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Actor.ProtoReflect.Descriptor instead.
+func (*Actor) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *Actor) GetKind() ActorKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ActorKind_ACTOR_KIND_UNSPECIFIED
+}
+
+func (x *Actor) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Actor) GetPersonalTokenId() string {
+	if x != nil {
+		return x.PersonalTokenId
+	}
+	return ""
+}
+
+type ListMembersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// At most 100; 0 means the server default.
+	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMembersRequest) Reset() {
+	*x = ListMembersRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMembersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMembersRequest) ProtoMessage() {}
+
+func (x *ListMembersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMembersRequest.ProtoReflect.Descriptor instead.
+func (*ListMembersRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListMembersRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *ListMembersRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListMembersRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListMembersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Members       []*Member              `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMembersResponse) Reset() {
+	*x = ListMembersResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMembersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMembersResponse) ProtoMessage() {}
+
+func (x *ListMembersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMembersResponse.ProtoReflect.Descriptor instead.
+func (*ListMembersResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListMembersResponse) GetMembers() []*Member {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
+func (x *ListMembersResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type SetMemberRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// The account's id or email.
+	Account       string  `protobuf:"bytes,2,opt,name=account,proto3" json:"account,omitempty"`
+	Role          OrgRole `protobuf:"varint,3,opt,name=role,proto3,enum=sns.v1.OrgRole" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetMemberRequest) Reset() {
+	*x = SetMemberRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetMemberRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetMemberRequest) ProtoMessage() {}
+
+func (x *SetMemberRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetMemberRequest.ProtoReflect.Descriptor instead.
+func (*SetMemberRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SetMemberRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *SetMemberRequest) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *SetMemberRequest) GetRole() OrgRole {
+	if x != nil {
+		return x.Role
+	}
+	return OrgRole_ORG_ROLE_UNSPECIFIED
+}
+
+type SetMemberResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Member        *Member                `protobuf:"bytes,1,opt,name=member,proto3" json:"member,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetMemberResponse) Reset() {
+	*x = SetMemberResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetMemberResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetMemberResponse) ProtoMessage() {}
+
+func (x *SetMemberResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetMemberResponse.ProtoReflect.Descriptor instead.
+func (*SetMemberResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SetMemberResponse) GetMember() *Member {
+	if x != nil {
+		return x.Member
+	}
+	return nil
+}
+
+type RemoveMemberRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// The account's id or email.
+	Account       string `protobuf:"bytes,2,opt,name=account,proto3" json:"account,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveMemberRequest) Reset() {
+	*x = RemoveMemberRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveMemberRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveMemberRequest) ProtoMessage() {}
+
+func (x *RemoveMemberRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveMemberRequest.ProtoReflect.Descriptor instead.
+func (*RemoveMemberRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RemoveMemberRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *RemoveMemberRequest) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+type RemoveMemberResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveMemberResponse) Reset() {
+	*x = RemoveMemberResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveMemberResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveMemberResponse) ProtoMessage() {}
+
+func (x *RemoveMemberResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveMemberResponse.ProtoReflect.Descriptor instead.
+func (*RemoveMemberResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{17}
+}
+
+type CreateInviteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org   string  `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	Email string  `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Role  OrgRole `protobuf:"varint,3,opt,name=role,proto3,enum=sns.v1.OrgRole" json:"role,omitempty"`
+	// How long the invite stays open, in whole days. Unset means 7 days; at
+	// most 30.
+	ExpiresIn     *durationpb.Duration `protobuf:"bytes,4,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateInviteRequest) Reset() {
+	*x = CreateInviteRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateInviteRequest) ProtoMessage() {}
+
+func (x *CreateInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateInviteRequest.ProtoReflect.Descriptor instead.
+func (*CreateInviteRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CreateInviteRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *CreateInviteRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *CreateInviteRequest) GetRole() OrgRole {
+	if x != nil {
+		return x.Role
+	}
+	return OrgRole_ORG_ROLE_UNSPECIFIED
+}
+
+func (x *CreateInviteRequest) GetExpiresIn() *durationpb.Duration {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return nil
+}
+
+type CreateInviteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Invite        *Invite                `protobuf:"bytes,1,opt,name=invite,proto3" json:"invite,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateInviteResponse) Reset() {
+	*x = CreateInviteResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateInviteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateInviteResponse) ProtoMessage() {}
+
+func (x *CreateInviteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateInviteResponse.ProtoReflect.Descriptor instead.
+func (*CreateInviteResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *CreateInviteResponse) GetInvite() *Invite {
+	if x != nil {
+		return x.Invite
+	}
+	return nil
+}
+
+type ListInvitesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// At most 100; 0 means the server default.
+	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListInvitesRequest) Reset() {
+	*x = ListInvitesRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListInvitesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListInvitesRequest) ProtoMessage() {}
+
+func (x *ListInvitesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListInvitesRequest.ProtoReflect.Descriptor instead.
+func (*ListInvitesRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ListInvitesRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *ListInvitesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListInvitesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListInvitesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Invites       []*Invite              `protobuf:"bytes,1,rep,name=invites,proto3" json:"invites,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListInvitesResponse) Reset() {
+	*x = ListInvitesResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListInvitesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListInvitesResponse) ProtoMessage() {}
+
+func (x *ListInvitesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListInvitesResponse.ProtoReflect.Descriptor instead.
+func (*ListInvitesResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListInvitesResponse) GetInvites() []*Invite {
+	if x != nil {
+		return x.Invites
+	}
+	return nil
+}
+
+func (x *ListInvitesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type RevokeInviteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// The invite's id.
+	Id            string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeInviteRequest) Reset() {
+	*x = RevokeInviteRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeInviteRequest) ProtoMessage() {}
+
+func (x *RevokeInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeInviteRequest.ProtoReflect.Descriptor instead.
+func (*RevokeInviteRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *RevokeInviteRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *RevokeInviteRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type RevokeInviteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Invite        *Invite                `protobuf:"bytes,1,opt,name=invite,proto3" json:"invite,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeInviteResponse) Reset() {
+	*x = RevokeInviteResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeInviteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeInviteResponse) ProtoMessage() {}
+
+func (x *RevokeInviteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeInviteResponse.ProtoReflect.Descriptor instead.
+func (*RevokeInviteResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *RevokeInviteResponse) GetInvite() *Invite {
+	if x != nil {
+		return x.Invite
+	}
+	return nil
+}
+
 var File_sns_v1_orgs_proto protoreflect.FileDescriptor
 
 const file_sns_v1_orgs_proto_rawDesc = "" +
 	"\n" +
-	"\x11sns/v1/orgs.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"x\n" +
+	"\x11sns/v1/orgs.proto\x12\x06sns.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\"x\n" +
 	"\x03Org\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x12\n" +
@@ -512,12 +1466,90 @@ const file_sns_v1_orgs_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01B\a\n" +
 	"\x05_name\"2\n" +
 	"\x11UpdateOrgResponse\x12\x1d\n" +
-	"\x03org\x18\x01 \x01(\v2\v.sns.v1.OrgR\x03org2\x89\x02\n" +
+	"\x03org\x18\x01 \x01(\v2\v.sns.v1.OrgR\x03org\"\xb1\x01\n" +
+	"\x06Member\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12#\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x0f.sns.v1.OrgRoleR\x04role\x129\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x86\x03\n" +
+	"\x06Invite\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
+	"\x06org_id\x18\x02 \x01(\tR\x05orgId\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12#\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x0f.sns.v1.OrgRoleR\x04role\x12,\n" +
+	"\n" +
+	"invited_by\x18\x05 \x01(\v2\r.sns.v1.ActorR\tinvitedBy\x129\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12;\n" +
+	"\vaccepted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"acceptedAt\x129\n" +
+	"\n" +
+	"revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\trevokedAt\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"j\n" +
+	"\x05Actor\x12%\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x11.sns.v1.ActorKindR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12*\n" +
+	"\x11personal_token_id\x18\x03 \x01(\tR\x0fpersonalTokenId\"b\n" +
+	"\x12ListMembersRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"g\n" +
+	"\x13ListMembersResponse\x12(\n" +
+	"\amembers\x18\x01 \x03(\v2\x0e.sns.v1.MemberR\amembers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"c\n" +
+	"\x10SetMemberRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x18\n" +
+	"\aaccount\x18\x02 \x01(\tR\aaccount\x12#\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x0f.sns.v1.OrgRoleR\x04role\";\n" +
+	"\x11SetMemberResponse\x12&\n" +
+	"\x06member\x18\x01 \x01(\v2\x0e.sns.v1.MemberR\x06member\"A\n" +
+	"\x13RemoveMemberRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x18\n" +
+	"\aaccount\x18\x02 \x01(\tR\aaccount\"\x16\n" +
+	"\x14RemoveMemberResponse\"\x9c\x01\n" +
+	"\x13CreateInviteRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12#\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x0f.sns.v1.OrgRoleR\x04role\x128\n" +
+	"\n" +
+	"expires_in\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\texpiresIn\">\n" +
+	"\x14CreateInviteResponse\x12&\n" +
+	"\x06invite\x18\x01 \x01(\v2\x0e.sns.v1.InviteR\x06invite\"b\n" +
+	"\x12ListInvitesRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"g\n" +
+	"\x13ListInvitesResponse\x12(\n" +
+	"\ainvites\x18\x01 \x03(\v2\x0e.sns.v1.InviteR\ainvites\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"7\n" +
+	"\x13RevokeInviteRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\">\n" +
+	"\x14RevokeInviteResponse\x12&\n" +
+	"\x06invite\x18\x01 \x01(\v2\x0e.sns.v1.InviteR\x06invite*\x8d\x01\n" +
+	"\tActorKind\x12\x1a\n" +
+	"\x16ACTOR_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16ACTOR_KIND_ADMIN_TOKEN\x10\x01\x12\x16\n" +
+	"\x12ACTOR_KIND_ACCOUNT\x10\x02\x12\x19\n" +
+	"\x15ACTOR_KIND_SERVER_KEY\x10\x03\x12\x15\n" +
+	"\x11ACTOR_KIND_SYSTEM\x10\x042\xbc\x05\n" +
 	"\vOrgsService\x12@\n" +
 	"\tCreateOrg\x12\x18.sns.v1.CreateOrgRequest\x1a\x19.sns.v1.CreateOrgResponse\x127\n" +
 	"\x06GetOrg\x12\x15.sns.v1.GetOrgRequest\x1a\x16.sns.v1.GetOrgResponse\x12=\n" +
 	"\bListOrgs\x12\x17.sns.v1.ListOrgsRequest\x1a\x18.sns.v1.ListOrgsResponse\x12@\n" +
-	"\tUpdateOrg\x12\x18.sns.v1.UpdateOrgRequest\x1a\x19.sns.v1.UpdateOrgResponseB\x84\x01\n" +
+	"\tUpdateOrg\x12\x18.sns.v1.UpdateOrgRequest\x1a\x19.sns.v1.UpdateOrgResponse\x12F\n" +
+	"\vListMembers\x12\x1a.sns.v1.ListMembersRequest\x1a\x1b.sns.v1.ListMembersResponse\x12@\n" +
+	"\tSetMember\x12\x18.sns.v1.SetMemberRequest\x1a\x19.sns.v1.SetMemberResponse\x12I\n" +
+	"\fRemoveMember\x12\x1b.sns.v1.RemoveMemberRequest\x1a\x1c.sns.v1.RemoveMemberResponse\x12I\n" +
+	"\fCreateInvite\x12\x1b.sns.v1.CreateInviteRequest\x1a\x1c.sns.v1.CreateInviteResponse\x12F\n" +
+	"\vListInvites\x12\x1a.sns.v1.ListInvitesRequest\x1a\x1b.sns.v1.ListInvitesResponse\x12I\n" +
+	"\fRevokeInvite\x12\x1b.sns.v1.RevokeInviteRequest\x1a\x1c.sns.v1.RevokeInviteResponseB\x84\x01\n" +
 	"\n" +
 	"com.sns.v1B\tOrgsProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
 
@@ -533,38 +1565,86 @@ func file_sns_v1_orgs_proto_rawDescGZIP() []byte {
 	return file_sns_v1_orgs_proto_rawDescData
 }
 
-var file_sns_v1_orgs_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_sns_v1_orgs_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_sns_v1_orgs_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_sns_v1_orgs_proto_goTypes = []any{
-	(*Org)(nil),                   // 0: sns.v1.Org
-	(*CreateOrgRequest)(nil),      // 1: sns.v1.CreateOrgRequest
-	(*CreateOrgResponse)(nil),     // 2: sns.v1.CreateOrgResponse
-	(*GetOrgRequest)(nil),         // 3: sns.v1.GetOrgRequest
-	(*GetOrgResponse)(nil),        // 4: sns.v1.GetOrgResponse
-	(*ListOrgsRequest)(nil),       // 5: sns.v1.ListOrgsRequest
-	(*ListOrgsResponse)(nil),      // 6: sns.v1.ListOrgsResponse
-	(*UpdateOrgRequest)(nil),      // 7: sns.v1.UpdateOrgRequest
-	(*UpdateOrgResponse)(nil),     // 8: sns.v1.UpdateOrgResponse
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(ActorKind)(0),                // 0: sns.v1.ActorKind
+	(*Org)(nil),                   // 1: sns.v1.Org
+	(*CreateOrgRequest)(nil),      // 2: sns.v1.CreateOrgRequest
+	(*CreateOrgResponse)(nil),     // 3: sns.v1.CreateOrgResponse
+	(*GetOrgRequest)(nil),         // 4: sns.v1.GetOrgRequest
+	(*GetOrgResponse)(nil),        // 5: sns.v1.GetOrgResponse
+	(*ListOrgsRequest)(nil),       // 6: sns.v1.ListOrgsRequest
+	(*ListOrgsResponse)(nil),      // 7: sns.v1.ListOrgsResponse
+	(*UpdateOrgRequest)(nil),      // 8: sns.v1.UpdateOrgRequest
+	(*UpdateOrgResponse)(nil),     // 9: sns.v1.UpdateOrgResponse
+	(*Member)(nil),                // 10: sns.v1.Member
+	(*Invite)(nil),                // 11: sns.v1.Invite
+	(*Actor)(nil),                 // 12: sns.v1.Actor
+	(*ListMembersRequest)(nil),    // 13: sns.v1.ListMembersRequest
+	(*ListMembersResponse)(nil),   // 14: sns.v1.ListMembersResponse
+	(*SetMemberRequest)(nil),      // 15: sns.v1.SetMemberRequest
+	(*SetMemberResponse)(nil),     // 16: sns.v1.SetMemberResponse
+	(*RemoveMemberRequest)(nil),   // 17: sns.v1.RemoveMemberRequest
+	(*RemoveMemberResponse)(nil),  // 18: sns.v1.RemoveMemberResponse
+	(*CreateInviteRequest)(nil),   // 19: sns.v1.CreateInviteRequest
+	(*CreateInviteResponse)(nil),  // 20: sns.v1.CreateInviteResponse
+	(*ListInvitesRequest)(nil),    // 21: sns.v1.ListInvitesRequest
+	(*ListInvitesResponse)(nil),   // 22: sns.v1.ListInvitesResponse
+	(*RevokeInviteRequest)(nil),   // 23: sns.v1.RevokeInviteRequest
+	(*RevokeInviteResponse)(nil),  // 24: sns.v1.RevokeInviteResponse
+	(*timestamppb.Timestamp)(nil), // 25: google.protobuf.Timestamp
+	(OrgRole)(0),                  // 26: sns.v1.OrgRole
+	(*durationpb.Duration)(nil),   // 27: google.protobuf.Duration
 }
 var file_sns_v1_orgs_proto_depIdxs = []int32{
-	9, // 0: sns.v1.Org.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: sns.v1.CreateOrgResponse.org:type_name -> sns.v1.Org
-	0, // 2: sns.v1.GetOrgResponse.org:type_name -> sns.v1.Org
-	0, // 3: sns.v1.ListOrgsResponse.orgs:type_name -> sns.v1.Org
-	0, // 4: sns.v1.UpdateOrgResponse.org:type_name -> sns.v1.Org
-	1, // 5: sns.v1.OrgsService.CreateOrg:input_type -> sns.v1.CreateOrgRequest
-	3, // 6: sns.v1.OrgsService.GetOrg:input_type -> sns.v1.GetOrgRequest
-	5, // 7: sns.v1.OrgsService.ListOrgs:input_type -> sns.v1.ListOrgsRequest
-	7, // 8: sns.v1.OrgsService.UpdateOrg:input_type -> sns.v1.UpdateOrgRequest
-	2, // 9: sns.v1.OrgsService.CreateOrg:output_type -> sns.v1.CreateOrgResponse
-	4, // 10: sns.v1.OrgsService.GetOrg:output_type -> sns.v1.GetOrgResponse
-	6, // 11: sns.v1.OrgsService.ListOrgs:output_type -> sns.v1.ListOrgsResponse
-	8, // 12: sns.v1.OrgsService.UpdateOrg:output_type -> sns.v1.UpdateOrgResponse
-	9, // [9:13] is the sub-list for method output_type
-	5, // [5:9] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	25, // 0: sns.v1.Org.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 1: sns.v1.CreateOrgResponse.org:type_name -> sns.v1.Org
+	1,  // 2: sns.v1.GetOrgResponse.org:type_name -> sns.v1.Org
+	1,  // 3: sns.v1.ListOrgsResponse.orgs:type_name -> sns.v1.Org
+	1,  // 4: sns.v1.UpdateOrgResponse.org:type_name -> sns.v1.Org
+	26, // 5: sns.v1.Member.role:type_name -> sns.v1.OrgRole
+	25, // 6: sns.v1.Member.created_at:type_name -> google.protobuf.Timestamp
+	26, // 7: sns.v1.Invite.role:type_name -> sns.v1.OrgRole
+	12, // 8: sns.v1.Invite.invited_by:type_name -> sns.v1.Actor
+	25, // 9: sns.v1.Invite.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 10: sns.v1.Invite.accepted_at:type_name -> google.protobuf.Timestamp
+	25, // 11: sns.v1.Invite.revoked_at:type_name -> google.protobuf.Timestamp
+	25, // 12: sns.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 13: sns.v1.Actor.kind:type_name -> sns.v1.ActorKind
+	10, // 14: sns.v1.ListMembersResponse.members:type_name -> sns.v1.Member
+	26, // 15: sns.v1.SetMemberRequest.role:type_name -> sns.v1.OrgRole
+	10, // 16: sns.v1.SetMemberResponse.member:type_name -> sns.v1.Member
+	26, // 17: sns.v1.CreateInviteRequest.role:type_name -> sns.v1.OrgRole
+	27, // 18: sns.v1.CreateInviteRequest.expires_in:type_name -> google.protobuf.Duration
+	11, // 19: sns.v1.CreateInviteResponse.invite:type_name -> sns.v1.Invite
+	11, // 20: sns.v1.ListInvitesResponse.invites:type_name -> sns.v1.Invite
+	11, // 21: sns.v1.RevokeInviteResponse.invite:type_name -> sns.v1.Invite
+	2,  // 22: sns.v1.OrgsService.CreateOrg:input_type -> sns.v1.CreateOrgRequest
+	4,  // 23: sns.v1.OrgsService.GetOrg:input_type -> sns.v1.GetOrgRequest
+	6,  // 24: sns.v1.OrgsService.ListOrgs:input_type -> sns.v1.ListOrgsRequest
+	8,  // 25: sns.v1.OrgsService.UpdateOrg:input_type -> sns.v1.UpdateOrgRequest
+	13, // 26: sns.v1.OrgsService.ListMembers:input_type -> sns.v1.ListMembersRequest
+	15, // 27: sns.v1.OrgsService.SetMember:input_type -> sns.v1.SetMemberRequest
+	17, // 28: sns.v1.OrgsService.RemoveMember:input_type -> sns.v1.RemoveMemberRequest
+	19, // 29: sns.v1.OrgsService.CreateInvite:input_type -> sns.v1.CreateInviteRequest
+	21, // 30: sns.v1.OrgsService.ListInvites:input_type -> sns.v1.ListInvitesRequest
+	23, // 31: sns.v1.OrgsService.RevokeInvite:input_type -> sns.v1.RevokeInviteRequest
+	3,  // 32: sns.v1.OrgsService.CreateOrg:output_type -> sns.v1.CreateOrgResponse
+	5,  // 33: sns.v1.OrgsService.GetOrg:output_type -> sns.v1.GetOrgResponse
+	7,  // 34: sns.v1.OrgsService.ListOrgs:output_type -> sns.v1.ListOrgsResponse
+	9,  // 35: sns.v1.OrgsService.UpdateOrg:output_type -> sns.v1.UpdateOrgResponse
+	14, // 36: sns.v1.OrgsService.ListMembers:output_type -> sns.v1.ListMembersResponse
+	16, // 37: sns.v1.OrgsService.SetMember:output_type -> sns.v1.SetMemberResponse
+	18, // 38: sns.v1.OrgsService.RemoveMember:output_type -> sns.v1.RemoveMemberResponse
+	20, // 39: sns.v1.OrgsService.CreateInvite:output_type -> sns.v1.CreateInviteResponse
+	22, // 40: sns.v1.OrgsService.ListInvites:output_type -> sns.v1.ListInvitesResponse
+	24, // 41: sns.v1.OrgsService.RevokeInvite:output_type -> sns.v1.RevokeInviteResponse
+	32, // [32:42] is the sub-list for method output_type
+	22, // [22:32] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_orgs_proto_init() }
@@ -572,19 +1652,21 @@ func file_sns_v1_orgs_proto_init() {
 	if File_sns_v1_orgs_proto != nil {
 		return
 	}
+	file_sns_v1_common_proto_init()
 	file_sns_v1_orgs_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_orgs_proto_rawDesc), len(file_sns_v1_orgs_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   9,
+			NumEnums:      1,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_sns_v1_orgs_proto_goTypes,
 		DependencyIndexes: file_sns_v1_orgs_proto_depIdxs,
+		EnumInfos:         file_sns_v1_orgs_proto_enumTypes,
 		MessageInfos:      file_sns_v1_orgs_proto_msgTypes,
 	}.Build()
 	File_sns_v1_orgs_proto = out.File

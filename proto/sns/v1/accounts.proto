@@ -1,0 +1,216 @@
+syntax = "proto3";
+
+package sns.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "sns/v1/common.proto";
+import "sns/v1/orgs.proto";
+
+// AccountsService administers SNS's own accounts: the people who operate
+// SNS. They sign in to the dashboard, hold `snp_` personal tokens and belong
+// to orgs (OrgsService manages memberships). Not UsersService: users are an
+// app's push recipients.
+//
+// Admin credentials only (the platform admin token or an `snp_` personal
+// token), never an app-scoped `sns_` key. Creating and changing accounts and
+// minting tokens is for platform admins until single sign-on lets people do
+// their own. A personal token's secret goes out once, when it is minted.
+service AccountsService {
+  // GetMe describes the caller: who it is, and what it may do in which org.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // ListAccounts lists the accounts the caller may see: every account for a
+  // platform admin, otherwise the caller's own.
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  // GetAccount returns one account with the orgs it belongs to.
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  // CreateAccount adds an account and, if it is active, accepts every open
+  // invite for its email. Platform admins only.
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  // UpdateAccount changes an account's name, status or platform-admin flag.
+  // Approving a pending account (status active) accepts its open invites.
+  // Platform admins only.
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+  // ListPersonalTokens lists an account's `snp_` personal tokens, without
+  // their secrets. A platform admin, or the account itself.
+  rpc ListPersonalTokens(ListPersonalTokensRequest) returns (ListPersonalTokensResponse);
+  // CreatePersonalToken mints an `snp_` personal token for an account. The
+  // response carries the secret once; it cannot be read again. Platform
+  // admins only.
+  rpc CreatePersonalToken(CreatePersonalTokenRequest) returns (CreatePersonalTokenResponse);
+  // RevokePersonalToken revokes a personal token at once. A platform admin,
+  // or the account itself with any of its tokens, so a leaked token can
+  // always be stopped.
+  rpc RevokePersonalToken(RevokePersonalTokenRequest) returns (RevokePersonalTokenResponse);
+}
+
+// Account is a person who operates SNS.
+message Account {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  AccountStatus status = 4;
+  // Sees and manages every org. Not an org role.
+  bool platform_admin = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// AccountStatus is whether an account may act.
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  // Signed in through single sign-on and waits for approval or an invite.
+  ACCOUNT_STATUS_PENDING = 1;
+  ACCOUNT_STATUS_ACTIVE = 2;
+  // May not act; its tokens are refused.
+  ACCOUNT_STATUS_DISABLED = 3;
+}
+
+// Membership is one org an account belongs to, with its role there.
+message Membership {
+  string org_id = 1;
+  string org_slug = 2;
+  OrgRole role = 3;
+}
+
+// OrgAccess is what the caller may do in one org it belongs to.
+message OrgAccess {
+  string org_id = 1;
+  string org_slug = 2;
+  OrgRole role = 3;
+  // The role's permissions, narrowed by the personal token's scopes.
+  repeated OrgPermission permissions = 4;
+}
+
+// PersonalToken is an account's `snp_` token. Only its hash is stored.
+message PersonalToken {
+  string id = 1;
+  // What the token is for.
+  string name = 2;
+  // The secret's first characters, to recognize it.
+  string prefix = 3;
+  repeated PersonalTokenScope scopes = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  google.protobuf.Timestamp last_used_at = 6;
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// PersonalTokenScope limits what a personal token may do, below its
+// account's roles. Each scope includes the ones before it.
+enum PersonalTokenScope {
+  PERSONAL_TOKEN_SCOPE_UNSPECIFIED = 0;
+  // Reads.
+  PERSONAL_TOKEN_SCOPE_READ = 1;
+  // Reads, and test sends to at most 10 subscriptions named by id. REST:
+  // "send:test".
+  PERSONAL_TOKEN_SCOPE_SEND_TEST = 2;
+  // Reads and sends to any target.
+  PERSONAL_TOKEN_SCOPE_SEND = 3;
+  // Everything the account's roles allow.
+  PERSONAL_TOKEN_SCOPE_ADMIN = 4;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  Actor actor = 1;
+  // The caller's account; unset unless the caller is one.
+  Account account = 2;
+  // The caller sees every org: the platform admin token, or a platform-admin
+  // account.
+  bool platform_admin = 3;
+  // What a platform caller may do in every org. Empty otherwise.
+  repeated OrgPermission platform_permissions = 4;
+  // The orgs the caller's account belongs to.
+  repeated OrgAccess orgs = 5;
+}
+
+message ListAccountsRequest {
+  // At most 100; 0 means the server default.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListAccountsResponse {
+  repeated Account accounts = 1;
+  string next_page_token = 2;
+}
+
+message GetAccountRequest {
+  // The account's id or email.
+  string account = 1;
+}
+
+message GetAccountResponse {
+  Account account = 1;
+  repeated Membership memberships = 2;
+}
+
+message CreateAccountRequest {
+  string email = 1;
+  string name = 2;
+  // Unspecified means active.
+  AccountStatus status = 3;
+  bool platform_admin = 4;
+}
+
+message CreateAccountResponse {
+  Account account = 1;
+  // The open invites the new account accepted: the orgs it joined.
+  repeated Invite accepted_invites = 2;
+}
+
+message UpdateAccountRequest {
+  // The account's id or email.
+  string account = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+  // Unspecified leaves it unchanged.
+  AccountStatus status = 3;
+  // Unset leaves it unchanged.
+  optional bool platform_admin = 4;
+}
+
+message UpdateAccountResponse {
+  Account account = 1;
+  // The open invites the account accepted by being approved.
+  repeated Invite accepted_invites = 2;
+}
+
+message ListPersonalTokensRequest {
+  // The account's id or email.
+  string account = 1;
+}
+
+message ListPersonalTokensResponse {
+  repeated PersonalToken personal_tokens = 1;
+}
+
+message CreatePersonalTokenRequest {
+  // The account's id or email.
+  string account = 1;
+  // What the token is for, e.g. "laptop" or "sns-mcp".
+  string name = 2;
+  // One or more.
+  repeated PersonalTokenScope scopes = 3;
+  // How long the token lives, in whole days. Unset means 90 days; at most
+  // 365.
+  google.protobuf.Duration expires_in = 4;
+}
+
+message CreatePersonalTokenResponse {
+  PersonalToken personal_token = 1;
+  // The full `snp_` token. Shown once: store it now.
+  string secret = 2;
+}
+
+message RevokePersonalTokenRequest {
+  // The account's id or email.
+  string account = 1;
+  // The personal token's id.
+  string id = 2;
+}
+
+message RevokePersonalTokenResponse {
+  PersonalToken personal_token = 1;
+}

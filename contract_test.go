@@ -5,6 +5,7 @@ package snsproto_test
 // their numbers, and no response ever carries a provider token or private key.
 
 import (
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -71,10 +72,30 @@ func TestPlatformOverrideBlocks(t *testing.T) {
 	}
 }
 
-// secretFields may appear in requests only. The two values a response may
-// carry once (a new server key, a new webhook signing secret) are named
-// differently on purpose and listed in AGENTS.md.
+// secretFields may appear in requests only. The values a response may carry
+// once (a new server key, personal token or webhook signing secret) are named
+// differently on purpose and listed in shownOnce and AGENTS.md.
 var secretFields = map[protoreflect.Name]bool{"token": true, "private_key_pem": true, "vendor_id": true, "identity_token": true}
+
+// shownOnce are the secrets a response may carry, each only on the response
+// that creates it: nothing else may answer with a field of these names.
+var shownOnce = map[protoreflect.Name][]protoreflect.FullName{
+	"key":            {"sns.v1.CreateApiKeyResponse"},
+	"secret":         {"sns.v1.CreatePersonalTokenResponse"},
+	"signing_secret": {"sns.v1.CreateWebhookResponse", "sns.v1.RotateWebhookSecretResponse"},
+}
+
+func TestShownOnceSecretsExist(t *testing.T) {
+	for name, msgs := range shownOnce {
+		for _, m := range msgs {
+			d, err := protoregistry.GlobalFiles.FindDescriptorByName(m)
+			md, ok := d.(protoreflect.MessageDescriptor)
+			if err != nil || !ok || md.Fields().ByName(name) == nil {
+				t.Errorf("shownOnce lists %s.%s, which does not exist", m, name)
+			}
+		}
+	}
+}
 
 func TestResponsesNeverCarryTokensOrKeys(t *testing.T) {
 	var services []protoreflect.ServiceDescriptor
@@ -84,8 +105,8 @@ func TestResponsesNeverCarryTokensOrKeys(t *testing.T) {
 		}
 		return true
 	})
-	if len(services) != 10 {
-		t.Fatalf("found %d services in sns.v1, want 10: update this test when adding one", len(services))
+	if len(services) != 11 {
+		t.Fatalf("found %d services in sns.v1, want 11: update this test when adding one", len(services))
 	}
 	for _, s := range services {
 		for i := 0; i < s.Methods().Len(); i++ {
@@ -105,6 +126,9 @@ func walk(t *testing.T, md protoreflect.MessageDescriptor, path string, seen map
 		p := path + "." + string(f.Name())
 		if secretFields[f.Name()] {
 			t.Errorf("%s: responses must never carry %q", p, f.Name())
+		}
+		if allowed, ok := shownOnce[f.Name()]; ok && !md.IsMapEntry() && !slices.Contains(allowed, md.FullName()) {
+			t.Errorf("%s: only %v may carry %q, a secret shown once", p, allowed, f.Name())
 		}
 		if f.Message() != nil {
 			walk(t, f.Message(), p, seen)
