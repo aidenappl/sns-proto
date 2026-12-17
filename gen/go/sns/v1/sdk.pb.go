@@ -21,6 +21,118 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// SdkErrorReason says why the device API (SdkService and REST /sdk/v1)
+// refused a call, so SDKs decide what to do from a stable code instead of
+// matching the message text, which stays as it is but is for people.
+//
+// On the wire it is a string: the value name without the SDK_ERROR_REASON_
+// prefix (SDK_ERROR_REASON_INSTALL_TOKEN_INVALID is "INSTALL_TOKEN_INVALID").
+// That one spelling is used on both transports:
+//
+//   - Connect: a google.rpc.ErrorInfo error detail (AIP-193) with
+//     reason "<CODE>" and domain "sns.appleby.cloud". Its metadata may carry
+//     more keys later; ignore the ones you don't know.
+//   - REST: "reason": "<CODE>" in the error body, next to error_message. An
+//     exception to the lowercase REST enum convention, so both transports
+//     share one string.
+//
+// Codes are only ever added, never renamed, renumbered or reused, and a
+// refusal keeps its code. A client must treat a code it doesn't know, or no
+// code at all (an older sns-api), like any other refusal of that status.
+type SdkErrorReason int32
+
+const (
+	// Not a refusal with a reason. Never sent.
+	SdkErrorReason_SDK_ERROR_REASON_UNSPECIFIED SdkErrorReason = 0
+	// No usable device credential: neither an install token nor X-SNS-App, a
+	// bearer that isn't an sni_ install token, or (Connect) a caller that isn't
+	// a device. Fix the SDK's configuration; retrying won't help.
+	SdkErrorReason_SDK_ERROR_REASON_CREDENTIALS_REQUIRED SdkErrorReason = 1
+	// The call needs the install's token, but came with X-SNS-App alone. Only
+	// the ReportState that creates an install may go without it.
+	SdkErrorReason_SDK_ERROR_REASON_INSTALL_TOKEN_REQUIRED SdkErrorReason = 2
+	// The install token is unknown or no longer valid. The SDK drops its
+	// install id and token and starts a new install with ReportState.
+	SdkErrorReason_SDK_ERROR_REASON_INSTALL_TOKEN_INVALID SdkErrorReason = 3
+	// ReportState without a token named an install id SNS already knows: it
+	// can't be claimed without its token. The SDK starts a new install id.
+	SdkErrorReason_SDK_ERROR_REASON_INSTALL_EXISTS SdkErrorReason = 4
+	// The request's install_id isn't the install its token belongs to. An SDK
+	// bug: the token and install id it stored don't belong together.
+	SdkErrorReason_SDK_ERROR_REASON_INSTALL_MISMATCH SdkErrorReason = 5
+	// X-SNS-App names no app SNS knows. A configuration error: retrying or
+	// starting a new install won't help.
+	SdkErrorReason_SDK_ERROR_REASON_APP_UNKNOWN SdkErrorReason = 6
+	// X-SNS-App and the install token belong to different apps.
+	SdkErrorReason_SDK_ERROR_REASON_APP_MISMATCH SdkErrorReason = 7
+	// A browser's Origin isn't in the app's allowed SDK origins (sdk_origins).
+	SdkErrorReason_SDK_ERROR_REASON_ORIGIN_REFUSED SdkErrorReason = 8
+	// Identify's identity token was refused (missing, malformed, a bad
+	// signature, an unknown key, the wrong audience or expired). The message
+	// says which; get a fresh token from the app's backend.
+	SdkErrorReason_SDK_ERROR_REASON_IDENTITY_TOKEN_REFUSED SdkErrorReason = 9
+	// Too many requests from this client IP or install. Wait (Retry-After when
+	// given) and retry.
+	SdkErrorReason_SDK_ERROR_REASON_RATE_LIMITED SdkErrorReason = 10
+)
+
+// Enum value maps for SdkErrorReason.
+var (
+	SdkErrorReason_name = map[int32]string{
+		0:  "SDK_ERROR_REASON_UNSPECIFIED",
+		1:  "SDK_ERROR_REASON_CREDENTIALS_REQUIRED",
+		2:  "SDK_ERROR_REASON_INSTALL_TOKEN_REQUIRED",
+		3:  "SDK_ERROR_REASON_INSTALL_TOKEN_INVALID",
+		4:  "SDK_ERROR_REASON_INSTALL_EXISTS",
+		5:  "SDK_ERROR_REASON_INSTALL_MISMATCH",
+		6:  "SDK_ERROR_REASON_APP_UNKNOWN",
+		7:  "SDK_ERROR_REASON_APP_MISMATCH",
+		8:  "SDK_ERROR_REASON_ORIGIN_REFUSED",
+		9:  "SDK_ERROR_REASON_IDENTITY_TOKEN_REFUSED",
+		10: "SDK_ERROR_REASON_RATE_LIMITED",
+	}
+	SdkErrorReason_value = map[string]int32{
+		"SDK_ERROR_REASON_UNSPECIFIED":            0,
+		"SDK_ERROR_REASON_CREDENTIALS_REQUIRED":   1,
+		"SDK_ERROR_REASON_INSTALL_TOKEN_REQUIRED": 2,
+		"SDK_ERROR_REASON_INSTALL_TOKEN_INVALID":  3,
+		"SDK_ERROR_REASON_INSTALL_EXISTS":         4,
+		"SDK_ERROR_REASON_INSTALL_MISMATCH":       5,
+		"SDK_ERROR_REASON_APP_UNKNOWN":            6,
+		"SDK_ERROR_REASON_APP_MISMATCH":           7,
+		"SDK_ERROR_REASON_ORIGIN_REFUSED":         8,
+		"SDK_ERROR_REASON_IDENTITY_TOKEN_REFUSED": 9,
+		"SDK_ERROR_REASON_RATE_LIMITED":           10,
+	}
+)
+
+func (x SdkErrorReason) Enum() *SdkErrorReason {
+	p := new(SdkErrorReason)
+	*p = x
+	return p
+}
+
+func (x SdkErrorReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SdkErrorReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_sns_v1_sdk_proto_enumTypes[0].Descriptor()
+}
+
+func (SdkErrorReason) Type() protoreflect.EnumType {
+	return &file_sns_v1_sdk_proto_enumTypes[0]
+}
+
+func (x SdkErrorReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SdkErrorReason.Descriptor instead.
+func (SdkErrorReason) EnumDescriptor() ([]byte, []int) {
+	return file_sns_v1_sdk_proto_rawDescGZIP(), []int{0}
+}
+
 type ReportStateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The SDK's per-install id: a UUID kept in the Keychain on iOS, so it
@@ -803,7 +915,20 @@ const file_sns_v1_sdk_proto_rawDesc = "" +
 	"\x11ResetBadgeRequest\x12\x1d\n" +
 	"\n" +
 	"install_id\x18\x01 \x01(\tR\tinstallId\"\x14\n" +
-	"\x12ResetBadgeResponse2\xb6\x03\n" +
+	"\x12ResetBadgeResponse*\xbc\x03\n" +
+	"\x0eSdkErrorReason\x12 \n" +
+	"\x1cSDK_ERROR_REASON_UNSPECIFIED\x10\x00\x12)\n" +
+	"%SDK_ERROR_REASON_CREDENTIALS_REQUIRED\x10\x01\x12+\n" +
+	"'SDK_ERROR_REASON_INSTALL_TOKEN_REQUIRED\x10\x02\x12*\n" +
+	"&SDK_ERROR_REASON_INSTALL_TOKEN_INVALID\x10\x03\x12#\n" +
+	"\x1fSDK_ERROR_REASON_INSTALL_EXISTS\x10\x04\x12%\n" +
+	"!SDK_ERROR_REASON_INSTALL_MISMATCH\x10\x05\x12 \n" +
+	"\x1cSDK_ERROR_REASON_APP_UNKNOWN\x10\x06\x12!\n" +
+	"\x1dSDK_ERROR_REASON_APP_MISMATCH\x10\a\x12#\n" +
+	"\x1fSDK_ERROR_REASON_ORIGIN_REFUSED\x10\b\x12+\n" +
+	"'SDK_ERROR_REASON_IDENTITY_TOKEN_REFUSED\x10\t\x12!\n" +
+	"\x1dSDK_ERROR_REASON_RATE_LIMITED\x10\n" +
+	"2\xb6\x03\n" +
 	"\n" +
 	"SdkService\x12F\n" +
 	"\vReportState\x12\x1a.sns.v1.ReportStateRequest\x1a\x1b.sns.v1.ReportStateResponse\x12[\n" +
@@ -828,53 +953,55 @@ func file_sns_v1_sdk_proto_rawDescGZIP() []byte {
 	return file_sns_v1_sdk_proto_rawDescData
 }
 
+var file_sns_v1_sdk_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_sns_v1_sdk_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_sns_v1_sdk_proto_goTypes = []any{
-	(*ReportStateRequest)(nil),         // 0: sns.v1.ReportStateRequest
-	(*ReportStateResponse)(nil),        // 1: sns.v1.ReportStateResponse
-	(*UpsertSubscriptionRequest)(nil),  // 2: sns.v1.UpsertSubscriptionRequest
-	(*UpsertSubscriptionResponse)(nil), // 3: sns.v1.UpsertSubscriptionResponse
-	(*IdentifyRequest)(nil),            // 4: sns.v1.IdentifyRequest
-	(*IdentifyResponse)(nil),           // 5: sns.v1.IdentifyResponse
-	(*LogoutRequest)(nil),              // 6: sns.v1.LogoutRequest
-	(*LogoutResponse)(nil),             // 7: sns.v1.LogoutResponse
-	(*TrackEventsRequest)(nil),         // 8: sns.v1.TrackEventsRequest
-	(*TrackEventsResponse)(nil),        // 9: sns.v1.TrackEventsResponse
-	(*TrackEventsRejection)(nil),       // 10: sns.v1.TrackEventsRejection
-	(*ResetBadgeRequest)(nil),          // 11: sns.v1.ResetBadgeRequest
-	(*ResetBadgeResponse)(nil),         // 12: sns.v1.ResetBadgeResponse
-	(Platform)(0),                      // 13: sns.v1.Platform
-	(*DeviceInfo)(nil),                 // 14: sns.v1.DeviceInfo
-	(*Permission)(nil),                 // 15: sns.v1.Permission
-	(*Session)(nil),                    // 16: sns.v1.Session
-	(TokenKind)(0),                     // 17: sns.v1.TokenKind
-	(Environment)(0),                   // 18: sns.v1.Environment
-	(*InteractionEvent)(nil),           // 19: sns.v1.InteractionEvent
-	(*OutcomeEvent)(nil),               // 20: sns.v1.OutcomeEvent
+	(SdkErrorReason)(0),                // 0: sns.v1.SdkErrorReason
+	(*ReportStateRequest)(nil),         // 1: sns.v1.ReportStateRequest
+	(*ReportStateResponse)(nil),        // 2: sns.v1.ReportStateResponse
+	(*UpsertSubscriptionRequest)(nil),  // 3: sns.v1.UpsertSubscriptionRequest
+	(*UpsertSubscriptionResponse)(nil), // 4: sns.v1.UpsertSubscriptionResponse
+	(*IdentifyRequest)(nil),            // 5: sns.v1.IdentifyRequest
+	(*IdentifyResponse)(nil),           // 6: sns.v1.IdentifyResponse
+	(*LogoutRequest)(nil),              // 7: sns.v1.LogoutRequest
+	(*LogoutResponse)(nil),             // 8: sns.v1.LogoutResponse
+	(*TrackEventsRequest)(nil),         // 9: sns.v1.TrackEventsRequest
+	(*TrackEventsResponse)(nil),        // 10: sns.v1.TrackEventsResponse
+	(*TrackEventsRejection)(nil),       // 11: sns.v1.TrackEventsRejection
+	(*ResetBadgeRequest)(nil),          // 12: sns.v1.ResetBadgeRequest
+	(*ResetBadgeResponse)(nil),         // 13: sns.v1.ResetBadgeResponse
+	(Platform)(0),                      // 14: sns.v1.Platform
+	(*DeviceInfo)(nil),                 // 15: sns.v1.DeviceInfo
+	(*Permission)(nil),                 // 16: sns.v1.Permission
+	(*Session)(nil),                    // 17: sns.v1.Session
+	(TokenKind)(0),                     // 18: sns.v1.TokenKind
+	(Environment)(0),                   // 19: sns.v1.Environment
+	(*InteractionEvent)(nil),           // 20: sns.v1.InteractionEvent
+	(*OutcomeEvent)(nil),               // 21: sns.v1.OutcomeEvent
 }
 var file_sns_v1_sdk_proto_depIdxs = []int32{
-	13, // 0: sns.v1.ReportStateRequest.platform:type_name -> sns.v1.Platform
-	14, // 1: sns.v1.ReportStateRequest.device:type_name -> sns.v1.DeviceInfo
-	15, // 2: sns.v1.ReportStateRequest.permission:type_name -> sns.v1.Permission
-	16, // 3: sns.v1.ReportStateRequest.sessions:type_name -> sns.v1.Session
-	13, // 4: sns.v1.UpsertSubscriptionRequest.platform:type_name -> sns.v1.Platform
-	17, // 5: sns.v1.UpsertSubscriptionRequest.token_kind:type_name -> sns.v1.TokenKind
-	18, // 6: sns.v1.UpsertSubscriptionRequest.environment:type_name -> sns.v1.Environment
-	19, // 7: sns.v1.TrackEventsRequest.interactions:type_name -> sns.v1.InteractionEvent
-	20, // 8: sns.v1.TrackEventsRequest.outcomes:type_name -> sns.v1.OutcomeEvent
-	10, // 9: sns.v1.TrackEventsResponse.rejected:type_name -> sns.v1.TrackEventsRejection
-	0,  // 10: sns.v1.SdkService.ReportState:input_type -> sns.v1.ReportStateRequest
-	2,  // 11: sns.v1.SdkService.UpsertSubscription:input_type -> sns.v1.UpsertSubscriptionRequest
-	4,  // 12: sns.v1.SdkService.Identify:input_type -> sns.v1.IdentifyRequest
-	6,  // 13: sns.v1.SdkService.Logout:input_type -> sns.v1.LogoutRequest
-	8,  // 14: sns.v1.SdkService.TrackEvents:input_type -> sns.v1.TrackEventsRequest
-	11, // 15: sns.v1.SdkService.ResetBadge:input_type -> sns.v1.ResetBadgeRequest
-	1,  // 16: sns.v1.SdkService.ReportState:output_type -> sns.v1.ReportStateResponse
-	3,  // 17: sns.v1.SdkService.UpsertSubscription:output_type -> sns.v1.UpsertSubscriptionResponse
-	5,  // 18: sns.v1.SdkService.Identify:output_type -> sns.v1.IdentifyResponse
-	7,  // 19: sns.v1.SdkService.Logout:output_type -> sns.v1.LogoutResponse
-	9,  // 20: sns.v1.SdkService.TrackEvents:output_type -> sns.v1.TrackEventsResponse
-	12, // 21: sns.v1.SdkService.ResetBadge:output_type -> sns.v1.ResetBadgeResponse
+	14, // 0: sns.v1.ReportStateRequest.platform:type_name -> sns.v1.Platform
+	15, // 1: sns.v1.ReportStateRequest.device:type_name -> sns.v1.DeviceInfo
+	16, // 2: sns.v1.ReportStateRequest.permission:type_name -> sns.v1.Permission
+	17, // 3: sns.v1.ReportStateRequest.sessions:type_name -> sns.v1.Session
+	14, // 4: sns.v1.UpsertSubscriptionRequest.platform:type_name -> sns.v1.Platform
+	18, // 5: sns.v1.UpsertSubscriptionRequest.token_kind:type_name -> sns.v1.TokenKind
+	19, // 6: sns.v1.UpsertSubscriptionRequest.environment:type_name -> sns.v1.Environment
+	20, // 7: sns.v1.TrackEventsRequest.interactions:type_name -> sns.v1.InteractionEvent
+	21, // 8: sns.v1.TrackEventsRequest.outcomes:type_name -> sns.v1.OutcomeEvent
+	11, // 9: sns.v1.TrackEventsResponse.rejected:type_name -> sns.v1.TrackEventsRejection
+	1,  // 10: sns.v1.SdkService.ReportState:input_type -> sns.v1.ReportStateRequest
+	3,  // 11: sns.v1.SdkService.UpsertSubscription:input_type -> sns.v1.UpsertSubscriptionRequest
+	5,  // 12: sns.v1.SdkService.Identify:input_type -> sns.v1.IdentifyRequest
+	7,  // 13: sns.v1.SdkService.Logout:input_type -> sns.v1.LogoutRequest
+	9,  // 14: sns.v1.SdkService.TrackEvents:input_type -> sns.v1.TrackEventsRequest
+	12, // 15: sns.v1.SdkService.ResetBadge:input_type -> sns.v1.ResetBadgeRequest
+	2,  // 16: sns.v1.SdkService.ReportState:output_type -> sns.v1.ReportStateResponse
+	4,  // 17: sns.v1.SdkService.UpsertSubscription:output_type -> sns.v1.UpsertSubscriptionResponse
+	6,  // 18: sns.v1.SdkService.Identify:output_type -> sns.v1.IdentifyResponse
+	8,  // 19: sns.v1.SdkService.Logout:output_type -> sns.v1.LogoutResponse
+	10, // 20: sns.v1.SdkService.TrackEvents:output_type -> sns.v1.TrackEventsResponse
+	13, // 21: sns.v1.SdkService.ResetBadge:output_type -> sns.v1.ResetBadgeResponse
 	16, // [16:22] is the sub-list for method output_type
 	10, // [10:16] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
@@ -896,13 +1023,14 @@ func file_sns_v1_sdk_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_sdk_proto_rawDesc), len(file_sns_v1_sdk_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_sns_v1_sdk_proto_goTypes,
 		DependencyIndexes: file_sns_v1_sdk_proto_depIdxs,
+		EnumInfos:         file_sns_v1_sdk_proto_enumTypes,
 		MessageInfos:      file_sns_v1_sdk_proto_msgTypes,
 	}.Build()
 	File_sns_v1_sdk_proto = out.File

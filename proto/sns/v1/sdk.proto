@@ -24,6 +24,11 @@ import "sns/v1/events.proto";
 //
 // The push payload carries SNS's namespace, {"sns": {"v": 1, "m": <message
 // id>, "d": <delivery id>}}, which the SDK copies into interaction events.
+//
+// Every refusal of the device's credentials, origin or rate (Connect
+// Unauthenticated, PermissionDenied or ResourceExhausted; REST 401, 403 or
+// 429) says why in a machine-readable SdkErrorReason. Decide on the reason,
+// never on the message text: see SdkErrorReason.
 service SdkService {
   // ReportState creates or updates the install's device: device info,
   // permission and finished sessions. Call it at launch and whenever the
@@ -130,3 +135,56 @@ message ResetBadgeRequest {
 }
 
 message ResetBadgeResponse {}
+
+// SdkErrorReason says why the device API (SdkService and REST /sdk/v1)
+// refused a call, so SDKs decide what to do from a stable code instead of
+// matching the message text, which stays as it is but is for people.
+//
+// On the wire it is a string: the value name without the SDK_ERROR_REASON_
+// prefix (SDK_ERROR_REASON_INSTALL_TOKEN_INVALID is "INSTALL_TOKEN_INVALID").
+// That one spelling is used on both transports:
+//
+//   - Connect: a google.rpc.ErrorInfo error detail (AIP-193) with
+//     reason "<CODE>" and domain "sns.appleby.cloud". Its metadata may carry
+//     more keys later; ignore the ones you don't know.
+//   - REST: "reason": "<CODE>" in the error body, next to error_message. An
+//     exception to the lowercase REST enum convention, so both transports
+//     share one string.
+//
+// Codes are only ever added, never renamed, renumbered or reused, and a
+// refusal keeps its code. A client must treat a code it doesn't know, or no
+// code at all (an older sns-api), like any other refusal of that status.
+enum SdkErrorReason {
+  // Not a refusal with a reason. Never sent.
+  SDK_ERROR_REASON_UNSPECIFIED = 0;
+  // No usable device credential: neither an install token nor X-SNS-App, a
+  // bearer that isn't an sni_ install token, or (Connect) a caller that isn't
+  // a device. Fix the SDK's configuration; retrying won't help.
+  SDK_ERROR_REASON_CREDENTIALS_REQUIRED = 1;
+  // The call needs the install's token, but came with X-SNS-App alone. Only
+  // the ReportState that creates an install may go without it.
+  SDK_ERROR_REASON_INSTALL_TOKEN_REQUIRED = 2;
+  // The install token is unknown or no longer valid. The SDK drops its
+  // install id and token and starts a new install with ReportState.
+  SDK_ERROR_REASON_INSTALL_TOKEN_INVALID = 3;
+  // ReportState without a token named an install id SNS already knows: it
+  // can't be claimed without its token. The SDK starts a new install id.
+  SDK_ERROR_REASON_INSTALL_EXISTS = 4;
+  // The request's install_id isn't the install its token belongs to. An SDK
+  // bug: the token and install id it stored don't belong together.
+  SDK_ERROR_REASON_INSTALL_MISMATCH = 5;
+  // X-SNS-App names no app SNS knows. A configuration error: retrying or
+  // starting a new install won't help.
+  SDK_ERROR_REASON_APP_UNKNOWN = 6;
+  // X-SNS-App and the install token belong to different apps.
+  SDK_ERROR_REASON_APP_MISMATCH = 7;
+  // A browser's Origin isn't in the app's allowed SDK origins (sdk_origins).
+  SDK_ERROR_REASON_ORIGIN_REFUSED = 8;
+  // Identify's identity token was refused (missing, malformed, a bad
+  // signature, an unknown key, the wrong audience or expired). The message
+  // says which; get a fresh token from the app's backend.
+  SDK_ERROR_REASON_IDENTITY_TOKEN_REFUSED = 9;
+  // Too many requests from this client IP or install. Wait (Retry-After when
+  // given) and retry.
+  SDK_ERROR_REASON_RATE_LIMITED = 10;
+}

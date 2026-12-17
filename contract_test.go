@@ -5,7 +5,9 @@ package snsproto_test
 // their numbers, and no response ever carries a provider token or private key.
 
 import (
+	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -140,3 +142,51 @@ func walk(t *testing.T, md protoreflect.MessageDescriptor, path string, seen map
 		}
 	}
 }
+
+// sdkErrorReasons are the device API's refusal codes as SDKs see them on the
+// wire (ErrorInfo.reason and REST "reason"). Codes are only ever added: append
+// new ones here, never edit or remove a line.
+var sdkErrorReasons = map[int32]string{
+	1:  "CREDENTIALS_REQUIRED",
+	2:  "INSTALL_TOKEN_REQUIRED",
+	3:  "INSTALL_TOKEN_INVALID",
+	4:  "INSTALL_EXISTS",
+	5:  "INSTALL_MISMATCH",
+	6:  "APP_UNKNOWN",
+	7:  "APP_MISMATCH",
+	8:  "ORIGIN_REFUSED",
+	9:  "IDENTITY_TOKEN_REFUSED",
+	10: "RATE_LIMITED",
+}
+
+// TestSdkErrorReasons pins every SdkErrorReason's number and wire string, and
+// that each wire string is a valid AIP-193 ErrorInfo reason, so a code shipped
+// app binaries decide on can't drift.
+func TestSdkErrorReasons(t *testing.T) {
+	values := snsv1.SdkErrorReason(0).Descriptor().Values()
+	if v := values.ByNumber(0); v == nil || v.Name() != "SDK_ERROR_REASON_UNSPECIFIED" {
+		t.Fatal("SdkErrorReason 0 must be SDK_ERROR_REASON_UNSPECIFIED")
+	}
+	for num, code := range sdkErrorReasons {
+		v := values.ByNumber(protoreflect.EnumNumber(num))
+		if v == nil || string(v.Name()) != "SDK_ERROR_REASON_"+code {
+			t.Errorf("SdkErrorReason %d must stay SDK_ERROR_REASON_%s", num, code)
+		}
+	}
+	for i := 0; i < values.Len(); i++ {
+		v := values.Get(i)
+		if v.Number() == 0 {
+			continue
+		}
+		code, ok := strings.CutPrefix(string(v.Name()), "SDK_ERROR_REASON_")
+		if !ok || !aip193Reason.MatchString(code) || len(code) > 63 {
+			t.Errorf("%s: the wire code %q is not a valid ErrorInfo reason", v.Name(), code)
+		}
+		if _, pinned := sdkErrorReasons[int32(v.Number())]; !pinned {
+			t.Errorf("%s (%d) is not in sdkErrorReasons: add it there and to AGENTS.md", v.Name(), v.Number())
+		}
+	}
+}
+
+// aip193Reason is google.rpc.ErrorInfo's reason format.
+var aip193Reason = regexp.MustCompile(`^[A-Z][A-Z0-9_]+[A-Z0-9]$`)
