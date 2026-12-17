@@ -126,6 +126,15 @@ Update the test when you add a service (it counts them) or a v0 field.
   (`sdkErrorReasons`), and every wire string is a valid AIP-193 reason. A new
   code is appended there and to the table below.
 
+**Keep it platform-neutral.** v1 delivers iOS only, but nothing outside the
+`ios` block and the APNs-specific messages (`ApnsConfig`, `ApnsTokenKey`,
+`ApnsTokenKeyInfo`) may be iOS-shaped: FCM and Web Push must fit later
+(APL-621, APL-622).
+
+**Transitional OneSignal surface stays out.** The OneSignal compat endpoint,
+`onesignal_id`, CSV import and the OneSignal sync are sns-api REST only and go
+away with OneSignal.
+
 ## Device API refusal reasons (APL-759)
 
 Shipped app binaries decide what to do about a refused device-API call
@@ -166,15 +175,6 @@ googleapis: the enum is only the registry. sns-api builds the detail with
 move a refusal to another code. The messages also stay as they are: SDK
 builds that predate the codes match on them. A client treats an unknown code,
 or none (an older sns-api), like any refusal with that status.
-
-**Keep it platform-neutral.** v1 delivers iOS only, but nothing outside the
-`ios` block and the APNs-specific messages (`ApnsConfig`, `ApnsTokenKey`,
-`ApnsTokenKeyInfo`) may be iOS-shaped: FCM and Web Push must fit later
-(APL-621, APL-622).
-
-**Transitional OneSignal surface stays out.** The OneSignal compat endpoint,
-`onesignal_id`, CSV import and the OneSignal sync are sns-api REST only and go
-away with OneSignal.
 
 ## How consumers pin
 
