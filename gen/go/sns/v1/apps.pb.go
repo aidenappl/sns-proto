@@ -2313,11 +2313,128 @@ func (x *RevokeIdentityKeyResponse) GetIdentityKey() *IdentityKey {
 	return nil
 }
 
+type SetSubscriptionTestRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The app's id.
+	App string `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
+	// The subscription's id.
+	SubscriptionId string `protobuf:"bytes,2,opt,name=subscription_id,json=subscriptionId,proto3" json:"subscription_id,omitempty"`
+	// True marks it as a test device; false unmarks it and clears the label.
+	IsTest bool `protobuf:"varint,3,opt,name=is_test,json=isTest,proto3" json:"is_test,omitempty"`
+	// A name for the device, at most 64 characters. Ignored when is_test is
+	// false.
+	TestLabel     string `protobuf:"bytes,4,opt,name=test_label,json=testLabel,proto3" json:"test_label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetSubscriptionTestRequest) Reset() {
+	*x = SetSubscriptionTestRequest{}
+	mi := &file_sns_v1_apps_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSubscriptionTestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSubscriptionTestRequest) ProtoMessage() {}
+
+func (x *SetSubscriptionTestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_apps_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSubscriptionTestRequest.ProtoReflect.Descriptor instead.
+func (*SetSubscriptionTestRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *SetSubscriptionTestRequest) GetApp() string {
+	if x != nil {
+		return x.App
+	}
+	return ""
+}
+
+func (x *SetSubscriptionTestRequest) GetSubscriptionId() string {
+	if x != nil {
+		return x.SubscriptionId
+	}
+	return ""
+}
+
+func (x *SetSubscriptionTestRequest) GetIsTest() bool {
+	if x != nil {
+		return x.IsTest
+	}
+	return false
+}
+
+func (x *SetSubscriptionTestRequest) GetTestLabel() string {
+	if x != nil {
+		return x.TestLabel
+	}
+	return ""
+}
+
+type SetSubscriptionTestResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetSubscriptionTestResponse) Reset() {
+	*x = SetSubscriptionTestResponse{}
+	mi := &file_sns_v1_apps_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSubscriptionTestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSubscriptionTestResponse) ProtoMessage() {}
+
+func (x *SetSubscriptionTestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_apps_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSubscriptionTestResponse.ProtoReflect.Descriptor instead.
+func (*SetSubscriptionTestResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_apps_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *SetSubscriptionTestResponse) GetSubscription() *Subscription {
+	if x != nil {
+		return x.Subscription
+	}
+	return nil
+}
+
 var File_sns_v1_apps_proto protoreflect.FileDescriptor
 
 const file_sns_v1_apps_proto_rawDesc = "" +
 	"\n" +
-	"\x11sns/v1/apps.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\"\xb0\x02\n" +
+	"\x11sns/v1/apps.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\x1a\x1asns/v1/subscriptions.proto\"\xb0\x02\n" +
 	"\x03App\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
 	"\x06org_id\x18\x02 \x01(\tR\x05orgId\x12\x12\n" +
@@ -2476,11 +2593,19 @@ const file_sns_v1_apps_proto_rawDesc = "" +
 	"\x03app\x18\x01 \x01(\tR\x03app\x12\x10\n" +
 	"\x03kid\x18\x02 \x01(\tR\x03kid\"S\n" +
 	"\x19RevokeIdentityKeyResponse\x126\n" +
-	"\fidentity_key\x18\x01 \x01(\v2\x13.sns.v1.IdentityKeyR\videntityKey*a\n" +
+	"\fidentity_key\x18\x01 \x01(\v2\x13.sns.v1.IdentityKeyR\videntityKey\"\x8f\x01\n" +
+	"\x1aSetSubscriptionTestRequest\x12\x10\n" +
+	"\x03app\x18\x01 \x01(\tR\x03app\x12'\n" +
+	"\x0fsubscription_id\x18\x02 \x01(\tR\x0esubscriptionId\x12\x17\n" +
+	"\ais_test\x18\x03 \x01(\bR\x06isTest\x12\x1d\n" +
+	"\n" +
+	"test_label\x18\x04 \x01(\tR\ttestLabel\"W\n" +
+	"\x1bSetSubscriptionTestResponse\x128\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x14.sns.v1.SubscriptionR\fsubscription*a\n" +
 	"\fApnsKeyScope\x12\x1e\n" +
 	"\x1aAPNS_KEY_SCOPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14APNS_KEY_SCOPE_TOPIC\x10\x01\x12\x17\n" +
-	"\x13APNS_KEY_SCOPE_TEAM\x10\x022\x9f\t\n" +
+	"\x13APNS_KEY_SCOPE_TEAM\x10\x022\xff\t\n" +
 	"\vAppsService\x12@\n" +
 	"\tCreateApp\x12\x18.sns.v1.CreateAppRequest\x1a\x19.sns.v1.CreateAppResponse\x127\n" +
 	"\x06GetApp\x12\x15.sns.v1.GetAppRequest\x1a\x16.sns.v1.GetAppResponse\x12=\n" +
@@ -2496,7 +2621,8 @@ const file_sns_v1_apps_proto_rawDesc = "" +
 	"\fRevokeApiKey\x12\x1b.sns.v1.RevokeApiKeyRequest\x1a\x1c.sns.v1.RevokeApiKeyResponse\x12O\n" +
 	"\x0eAddIdentityKey\x12\x1d.sns.v1.AddIdentityKeyRequest\x1a\x1e.sns.v1.AddIdentityKeyResponse\x12U\n" +
 	"\x10ListIdentityKeys\x12\x1f.sns.v1.ListIdentityKeysRequest\x1a .sns.v1.ListIdentityKeysResponse\x12X\n" +
-	"\x11RevokeIdentityKey\x12 .sns.v1.RevokeIdentityKeyRequest\x1a!.sns.v1.RevokeIdentityKeyResponseB\x84\x01\n" +
+	"\x11RevokeIdentityKey\x12 .sns.v1.RevokeIdentityKeyRequest\x1a!.sns.v1.RevokeIdentityKeyResponse\x12^\n" +
+	"\x13SetSubscriptionTest\x12\".sns.v1.SetSubscriptionTestRequest\x1a#.sns.v1.SetSubscriptionTestResponseB\x84\x01\n" +
 	"\n" +
 	"com.sns.v1B\tAppsProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
 
@@ -2513,7 +2639,7 @@ func file_sns_v1_apps_proto_rawDescGZIP() []byte {
 }
 
 var file_sns_v1_apps_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_sns_v1_apps_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_sns_v1_apps_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_sns_v1_apps_proto_goTypes = []any{
 	(ApnsKeyScope)(0),                    // 0: sns.v1.ApnsKeyScope
 	(*App)(nil),                          // 1: sns.v1.App
@@ -2555,44 +2681,47 @@ var file_sns_v1_apps_proto_goTypes = []any{
 	(*ListIdentityKeysResponse)(nil),     // 37: sns.v1.ListIdentityKeysResponse
 	(*RevokeIdentityKeyRequest)(nil),     // 38: sns.v1.RevokeIdentityKeyRequest
 	(*RevokeIdentityKeyResponse)(nil),    // 39: sns.v1.RevokeIdentityKeyResponse
-	nil,                                  // 40: sns.v1.GetAppResponse.SubscriptionCountsEntry
-	(PayloadFormat)(0),                   // 41: sns.v1.PayloadFormat
-	(*timestamppb.Timestamp)(nil),        // 42: google.protobuf.Timestamp
-	(Platform)(0),                        // 43: sns.v1.Platform
-	(Provider)(0),                        // 44: sns.v1.Provider
-	(Environment)(0),                     // 45: sns.v1.Environment
+	(*SetSubscriptionTestRequest)(nil),   // 40: sns.v1.SetSubscriptionTestRequest
+	(*SetSubscriptionTestResponse)(nil),  // 41: sns.v1.SetSubscriptionTestResponse
+	nil,                                  // 42: sns.v1.GetAppResponse.SubscriptionCountsEntry
+	(PayloadFormat)(0),                   // 43: sns.v1.PayloadFormat
+	(*timestamppb.Timestamp)(nil),        // 44: google.protobuf.Timestamp
+	(Platform)(0),                        // 45: sns.v1.Platform
+	(Provider)(0),                        // 46: sns.v1.Provider
+	(Environment)(0),                     // 47: sns.v1.Environment
+	(*Subscription)(nil),                 // 48: sns.v1.Subscription
 }
 var file_sns_v1_apps_proto_depIdxs = []int32{
-	41, // 0: sns.v1.App.default_payload_format:type_name -> sns.v1.PayloadFormat
+	43, // 0: sns.v1.App.default_payload_format:type_name -> sns.v1.PayloadFormat
 	3,  // 1: sns.v1.App.platforms:type_name -> sns.v1.AppPlatform
-	42, // 2: sns.v1.App.created_at:type_name -> google.protobuf.Timestamp
-	43, // 3: sns.v1.AppPlatform.platform:type_name -> sns.v1.Platform
-	44, // 4: sns.v1.AppPlatform.provider:type_name -> sns.v1.Provider
+	44, // 2: sns.v1.App.created_at:type_name -> google.protobuf.Timestamp
+	45, // 3: sns.v1.AppPlatform.platform:type_name -> sns.v1.Platform
+	46, // 4: sns.v1.AppPlatform.provider:type_name -> sns.v1.Provider
 	4,  // 5: sns.v1.AppPlatform.apns:type_name -> sns.v1.ApnsConfig
-	44, // 6: sns.v1.Credential.provider:type_name -> sns.v1.Provider
-	45, // 7: sns.v1.Credential.environment:type_name -> sns.v1.Environment
-	42, // 8: sns.v1.Credential.last_verified_at:type_name -> google.protobuf.Timestamp
-	42, // 9: sns.v1.Credential.created_at:type_name -> google.protobuf.Timestamp
+	46, // 6: sns.v1.Credential.provider:type_name -> sns.v1.Provider
+	47, // 7: sns.v1.Credential.environment:type_name -> sns.v1.Environment
+	44, // 8: sns.v1.Credential.last_verified_at:type_name -> google.protobuf.Timestamp
+	44, // 9: sns.v1.Credential.created_at:type_name -> google.protobuf.Timestamp
 	6,  // 10: sns.v1.Credential.apns_token_key:type_name -> sns.v1.ApnsTokenKeyInfo
 	0,  // 11: sns.v1.ApnsTokenKeyInfo.scope:type_name -> sns.v1.ApnsKeyScope
 	0,  // 12: sns.v1.ApnsTokenKey.scope:type_name -> sns.v1.ApnsKeyScope
-	42, // 13: sns.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	42, // 14: sns.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	42, // 15: sns.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
-	42, // 16: sns.v1.IdentityKey.revoked_at:type_name -> google.protobuf.Timestamp
-	42, // 17: sns.v1.IdentityKey.created_at:type_name -> google.protobuf.Timestamp
-	41, // 18: sns.v1.CreateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
+	44, // 13: sns.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	44, // 14: sns.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	44, // 15: sns.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	44, // 16: sns.v1.IdentityKey.revoked_at:type_name -> google.protobuf.Timestamp
+	44, // 17: sns.v1.IdentityKey.created_at:type_name -> google.protobuf.Timestamp
+	43, // 18: sns.v1.CreateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
 	3,  // 19: sns.v1.CreateAppRequest.platforms:type_name -> sns.v1.AppPlatform
 	1,  // 20: sns.v1.CreateAppResponse.app:type_name -> sns.v1.App
 	1,  // 21: sns.v1.GetAppResponse.app:type_name -> sns.v1.App
-	40, // 22: sns.v1.GetAppResponse.subscription_counts:type_name -> sns.v1.GetAppResponse.SubscriptionCountsEntry
+	42, // 22: sns.v1.GetAppResponse.subscription_counts:type_name -> sns.v1.GetAppResponse.SubscriptionCountsEntry
 	1,  // 23: sns.v1.ListAppsResponse.apps:type_name -> sns.v1.App
-	41, // 24: sns.v1.UpdateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
+	43, // 24: sns.v1.UpdateAppRequest.default_payload_format:type_name -> sns.v1.PayloadFormat
 	2,  // 25: sns.v1.UpdateAppRequest.sdk_origins:type_name -> sns.v1.AllowedOrigins
 	1,  // 26: sns.v1.UpdateAppResponse.app:type_name -> sns.v1.App
 	3,  // 27: sns.v1.SetAppPlatformRequest.platform:type_name -> sns.v1.AppPlatform
 	1,  // 28: sns.v1.SetAppPlatformResponse.app:type_name -> sns.v1.App
-	45, // 29: sns.v1.CreateCredentialRequest.environment:type_name -> sns.v1.Environment
+	47, // 29: sns.v1.CreateCredentialRequest.environment:type_name -> sns.v1.Environment
 	7,  // 30: sns.v1.CreateCredentialRequest.apns_token_key:type_name -> sns.v1.ApnsTokenKey
 	5,  // 31: sns.v1.CreateCredentialResponse.credential:type_name -> sns.v1.Credential
 	5,  // 32: sns.v1.ListCredentialsResponse.credentials:type_name -> sns.v1.Credential
@@ -2604,41 +2733,44 @@ var file_sns_v1_apps_proto_depIdxs = []int32{
 	9,  // 38: sns.v1.AddIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
 	9,  // 39: sns.v1.ListIdentityKeysResponse.identity_keys:type_name -> sns.v1.IdentityKey
 	9,  // 40: sns.v1.RevokeIdentityKeyResponse.identity_key:type_name -> sns.v1.IdentityKey
-	10, // 41: sns.v1.AppsService.CreateApp:input_type -> sns.v1.CreateAppRequest
-	12, // 42: sns.v1.AppsService.GetApp:input_type -> sns.v1.GetAppRequest
-	14, // 43: sns.v1.AppsService.ListApps:input_type -> sns.v1.ListAppsRequest
-	16, // 44: sns.v1.AppsService.UpdateApp:input_type -> sns.v1.UpdateAppRequest
-	18, // 45: sns.v1.AppsService.SetAppPlatform:input_type -> sns.v1.SetAppPlatformRequest
-	20, // 46: sns.v1.AppsService.CreateCredential:input_type -> sns.v1.CreateCredentialRequest
-	22, // 47: sns.v1.AppsService.ListCredentials:input_type -> sns.v1.ListCredentialsRequest
-	24, // 48: sns.v1.AppsService.VerifyCredential:input_type -> sns.v1.VerifyCredentialRequest
-	26, // 49: sns.v1.AppsService.DeactivateCredential:input_type -> sns.v1.DeactivateCredentialRequest
-	28, // 50: sns.v1.AppsService.CreateApiKey:input_type -> sns.v1.CreateApiKeyRequest
-	30, // 51: sns.v1.AppsService.ListApiKeys:input_type -> sns.v1.ListApiKeysRequest
-	32, // 52: sns.v1.AppsService.RevokeApiKey:input_type -> sns.v1.RevokeApiKeyRequest
-	34, // 53: sns.v1.AppsService.AddIdentityKey:input_type -> sns.v1.AddIdentityKeyRequest
-	36, // 54: sns.v1.AppsService.ListIdentityKeys:input_type -> sns.v1.ListIdentityKeysRequest
-	38, // 55: sns.v1.AppsService.RevokeIdentityKey:input_type -> sns.v1.RevokeIdentityKeyRequest
-	11, // 56: sns.v1.AppsService.CreateApp:output_type -> sns.v1.CreateAppResponse
-	13, // 57: sns.v1.AppsService.GetApp:output_type -> sns.v1.GetAppResponse
-	15, // 58: sns.v1.AppsService.ListApps:output_type -> sns.v1.ListAppsResponse
-	17, // 59: sns.v1.AppsService.UpdateApp:output_type -> sns.v1.UpdateAppResponse
-	19, // 60: sns.v1.AppsService.SetAppPlatform:output_type -> sns.v1.SetAppPlatformResponse
-	21, // 61: sns.v1.AppsService.CreateCredential:output_type -> sns.v1.CreateCredentialResponse
-	23, // 62: sns.v1.AppsService.ListCredentials:output_type -> sns.v1.ListCredentialsResponse
-	25, // 63: sns.v1.AppsService.VerifyCredential:output_type -> sns.v1.VerifyCredentialResponse
-	27, // 64: sns.v1.AppsService.DeactivateCredential:output_type -> sns.v1.DeactivateCredentialResponse
-	29, // 65: sns.v1.AppsService.CreateApiKey:output_type -> sns.v1.CreateApiKeyResponse
-	31, // 66: sns.v1.AppsService.ListApiKeys:output_type -> sns.v1.ListApiKeysResponse
-	33, // 67: sns.v1.AppsService.RevokeApiKey:output_type -> sns.v1.RevokeApiKeyResponse
-	35, // 68: sns.v1.AppsService.AddIdentityKey:output_type -> sns.v1.AddIdentityKeyResponse
-	37, // 69: sns.v1.AppsService.ListIdentityKeys:output_type -> sns.v1.ListIdentityKeysResponse
-	39, // 70: sns.v1.AppsService.RevokeIdentityKey:output_type -> sns.v1.RevokeIdentityKeyResponse
-	56, // [56:71] is the sub-list for method output_type
-	41, // [41:56] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	48, // 41: sns.v1.SetSubscriptionTestResponse.subscription:type_name -> sns.v1.Subscription
+	10, // 42: sns.v1.AppsService.CreateApp:input_type -> sns.v1.CreateAppRequest
+	12, // 43: sns.v1.AppsService.GetApp:input_type -> sns.v1.GetAppRequest
+	14, // 44: sns.v1.AppsService.ListApps:input_type -> sns.v1.ListAppsRequest
+	16, // 45: sns.v1.AppsService.UpdateApp:input_type -> sns.v1.UpdateAppRequest
+	18, // 46: sns.v1.AppsService.SetAppPlatform:input_type -> sns.v1.SetAppPlatformRequest
+	20, // 47: sns.v1.AppsService.CreateCredential:input_type -> sns.v1.CreateCredentialRequest
+	22, // 48: sns.v1.AppsService.ListCredentials:input_type -> sns.v1.ListCredentialsRequest
+	24, // 49: sns.v1.AppsService.VerifyCredential:input_type -> sns.v1.VerifyCredentialRequest
+	26, // 50: sns.v1.AppsService.DeactivateCredential:input_type -> sns.v1.DeactivateCredentialRequest
+	28, // 51: sns.v1.AppsService.CreateApiKey:input_type -> sns.v1.CreateApiKeyRequest
+	30, // 52: sns.v1.AppsService.ListApiKeys:input_type -> sns.v1.ListApiKeysRequest
+	32, // 53: sns.v1.AppsService.RevokeApiKey:input_type -> sns.v1.RevokeApiKeyRequest
+	34, // 54: sns.v1.AppsService.AddIdentityKey:input_type -> sns.v1.AddIdentityKeyRequest
+	36, // 55: sns.v1.AppsService.ListIdentityKeys:input_type -> sns.v1.ListIdentityKeysRequest
+	38, // 56: sns.v1.AppsService.RevokeIdentityKey:input_type -> sns.v1.RevokeIdentityKeyRequest
+	40, // 57: sns.v1.AppsService.SetSubscriptionTest:input_type -> sns.v1.SetSubscriptionTestRequest
+	11, // 58: sns.v1.AppsService.CreateApp:output_type -> sns.v1.CreateAppResponse
+	13, // 59: sns.v1.AppsService.GetApp:output_type -> sns.v1.GetAppResponse
+	15, // 60: sns.v1.AppsService.ListApps:output_type -> sns.v1.ListAppsResponse
+	17, // 61: sns.v1.AppsService.UpdateApp:output_type -> sns.v1.UpdateAppResponse
+	19, // 62: sns.v1.AppsService.SetAppPlatform:output_type -> sns.v1.SetAppPlatformResponse
+	21, // 63: sns.v1.AppsService.CreateCredential:output_type -> sns.v1.CreateCredentialResponse
+	23, // 64: sns.v1.AppsService.ListCredentials:output_type -> sns.v1.ListCredentialsResponse
+	25, // 65: sns.v1.AppsService.VerifyCredential:output_type -> sns.v1.VerifyCredentialResponse
+	27, // 66: sns.v1.AppsService.DeactivateCredential:output_type -> sns.v1.DeactivateCredentialResponse
+	29, // 67: sns.v1.AppsService.CreateApiKey:output_type -> sns.v1.CreateApiKeyResponse
+	31, // 68: sns.v1.AppsService.ListApiKeys:output_type -> sns.v1.ListApiKeysResponse
+	33, // 69: sns.v1.AppsService.RevokeApiKey:output_type -> sns.v1.RevokeApiKeyResponse
+	35, // 70: sns.v1.AppsService.AddIdentityKey:output_type -> sns.v1.AddIdentityKeyResponse
+	37, // 71: sns.v1.AppsService.ListIdentityKeys:output_type -> sns.v1.ListIdentityKeysResponse
+	39, // 72: sns.v1.AppsService.RevokeIdentityKey:output_type -> sns.v1.RevokeIdentityKeyResponse
+	41, // 73: sns.v1.AppsService.SetSubscriptionTest:output_type -> sns.v1.SetSubscriptionTestResponse
+	58, // [58:74] is the sub-list for method output_type
+	42, // [42:58] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_apps_proto_init() }
@@ -2647,6 +2779,7 @@ func file_sns_v1_apps_proto_init() {
 		return
 	}
 	file_sns_v1_common_proto_init()
+	file_sns_v1_subscriptions_proto_init()
 	file_sns_v1_apps_proto_msgTypes[2].OneofWrappers = []any{
 		(*AppPlatform_Apns)(nil),
 	}
@@ -2663,7 +2796,7 @@ func file_sns_v1_apps_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_apps_proto_rawDesc), len(file_sns_v1_apps_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   40,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

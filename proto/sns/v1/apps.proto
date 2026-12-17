@@ -4,9 +4,10 @@ package sns.v1;
 
 import "google/protobuf/timestamp.proto";
 import "sns/v1/common.proto";
+import "sns/v1/subscriptions.proto";
 
 // AppsService administers an org's apps: platforms, provider credentials,
-// server keys and identity keys. Admin only, except GetApp: an app-scoped
+// server keys, identity keys and test devices. Admin only, except GetApp: an app-scoped
 // `sns_` key may read its own app.
 //
 // Secrets go in and never come back out. A credential's private key is never
@@ -46,6 +47,10 @@ service AppsService {
   rpc ListIdentityKeys(ListIdentityKeysRequest) returns (ListIdentityKeysResponse);
   // RevokeIdentityKey revokes an identity key.
   rpc RevokeIdentityKey(RevokeIdentityKeyRequest) returns (RevokeIdentityKeyResponse);
+  // SetSubscriptionTest marks one of the app's subscriptions as a test
+  // device, with a label, or unmarks it. Test sends (send:test) reach only
+  // test subscriptions. Needs manage_app; audited.
+  rpc SetSubscriptionTest(SetSubscriptionTestRequest) returns (SetSubscriptionTestResponse);
 }
 
 // App is a product (not a bundle): per-platform config lives in platforms.
@@ -317,4 +322,20 @@ message RevokeIdentityKeyRequest {
 
 message RevokeIdentityKeyResponse {
   IdentityKey identity_key = 1;
+}
+
+message SetSubscriptionTestRequest {
+  // The app's id.
+  string app = 1;
+  // The subscription's id.
+  string subscription_id = 2;
+  // True marks it as a test device; false unmarks it and clears the label.
+  bool is_test = 3;
+  // A name for the device, at most 64 characters. Ignored when is_test is
+  // false.
+  string test_label = 4;
+}
+
+message SetSubscriptionTestResponse {
+  Subscription subscription = 1;
 }

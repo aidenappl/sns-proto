@@ -32,7 +32,12 @@ public id in `X-SNS-App` creates an install, whose shown-once
 `install_token` authenticates every later call; see the service comment),
 and the admin
 `OrgsService` (orgs, members, invites, audit log), `AppsService` and `AccountsService`
-(GetMe, SNS's own accounts and their `snp_` personal tokens). `accounts.proto`
+(GetMe, SNS's own accounts and their `snp_` personal tokens).
+Test devices (APL-762): `Subscription.is_test` and `test_label`,
+`ListSubscriptionsRequest.is_test`, and `AppsService.SetSubscriptionTest`
+(admin, like the rest of AppsService) to mark or unmark one. Test sends
+(`send:test`) reach only test subscriptions. Backend services stay key-only:
+an admin operation goes in an admin service, never in a V1 one. `accounts.proto`
 imports `orgs.proto` (`Invite`, `Actor`), so `orgs.proto` must never import
 `accounts.proto`: protobuf refuses import cycles. A type both need goes in
 `common.proto`.

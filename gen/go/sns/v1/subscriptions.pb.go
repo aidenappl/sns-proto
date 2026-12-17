@@ -44,6 +44,11 @@ type Subscription struct {
 	InvalidReason string                 `protobuf:"bytes,12,opt,name=invalid_reason,json=invalidReason,proto3" json:"invalid_reason,omitempty"`
 	RegisteredAt  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=registered_at,json=registeredAt,proto3" json:"registered_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// A test device: test sends (send:test) reach only these.
+	IsTest bool `protobuf:"varint,15,opt,name=is_test,json=isTest,proto3" json:"is_test,omitempty"`
+	// A name for the test device (at most 64 characters), e.g. "Aiden's
+	// iPhone"; empty when it has none or is_test is false.
+	TestLabel     string `protobuf:"bytes,16,opt,name=test_label,json=testLabel,proto3" json:"test_label,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -174,6 +179,20 @@ func (x *Subscription) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *Subscription) GetIsTest() bool {
+	if x != nil {
+		return x.IsTest
+	}
+	return false
+}
+
+func (x *Subscription) GetTestLabel() string {
+	if x != nil {
+		return x.TestLabel
+	}
+	return ""
 }
 
 type RegisterSubscriptionRequest struct {
@@ -625,8 +644,11 @@ type ListSubscriptionsRequest struct {
 	// Unspecified means all.
 	Platform Platform `protobuf:"varint,3,opt,name=platform,proto3,enum=sns.v1.Platform" json:"platform,omitempty"`
 	// At most 100; 0 means the server default.
-	PageSize      int32  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageSize  int32  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Set: only test subscriptions (true) or only the others (false). Unset
+	// means all.
+	IsTest        *bool `protobuf:"varint,6,opt,name=is_test,json=isTest,proto3,oneof" json:"is_test,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -694,6 +716,13 @@ func (x *ListSubscriptionsRequest) GetPageToken() string {
 		return x.PageToken
 	}
 	return ""
+}
+
+func (x *ListSubscriptionsRequest) GetIsTest() bool {
+	if x != nil && x.IsTest != nil {
+		return *x.IsTest
+	}
+	return false
 }
 
 type ListSubscriptionsResponse struct {
@@ -870,7 +899,7 @@ var File_sns_v1_subscriptions_proto protoreflect.FileDescriptor
 
 const file_sns_v1_subscriptions_proto_rawDesc = "" +
 	"\n" +
-	"\x1asns/v1/subscriptions.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\x1a\x14sns/v1/devices.proto\"\xf9\x04\n" +
+	"\x1asns/v1/subscriptions.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13sns/v1/common.proto\x1a\x14sns/v1/devices.proto\"\xb1\x05\n" +
 	"\fSubscription\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vexternal_id\x18\x02 \x01(\tR\n" +
@@ -889,7 +918,10 @@ const file_sns_v1_subscriptions_proto_rawDesc = "" +
 	"\x0einvalid_reason\x18\f \x01(\tR\rinvalidReason\x12?\n" +
 	"\rregistered_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\fregisteredAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xb6\x03\n" +
+	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x17\n" +
+	"\ais_test\x18\x0f \x01(\bR\x06isTest\x12\x1d\n" +
+	"\n" +
+	"test_label\x18\x10 \x01(\tR\ttestLabel\"\xb6\x03\n" +
 	"\x1bRegisterSubscriptionRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12,\n" +
 	"\bplatform\x18\x02 \x01(\x0e2\x10.sns.v1.PlatformR\bplatform\x12$\n" +
@@ -922,7 +954,7 @@ const file_sns_v1_subscriptions_proto_rawDesc = "" +
 	"\x05token\x18\x02 \x01(\tH\x00R\x05tokenB\b\n" +
 	"\x06lookup\"S\n" +
 	"\x17GetSubscriptionResponse\x128\n" +
-	"\fsubscription\x18\x01 \x01(\v2\x14.sns.v1.SubscriptionR\fsubscription\"\xd9\x01\n" +
+	"\fsubscription\x18\x01 \x01(\v2\x14.sns.v1.SubscriptionR\fsubscription\"\x83\x02\n" +
 	"\x18ListSubscriptionsRequest\x12\x1f\n" +
 	"\vexternal_id\x18\x01 \x01(\tR\n" +
 	"externalId\x122\n" +
@@ -930,7 +962,10 @@ const file_sns_v1_subscriptions_proto_rawDesc = "" +
 	"\bplatform\x18\x03 \x01(\x0e2\x10.sns.v1.PlatformR\bplatform\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x05 \x01(\tR\tpageToken\"\x7f\n" +
+	"page_token\x18\x05 \x01(\tR\tpageToken\x12\x1c\n" +
+	"\ais_test\x18\x06 \x01(\bH\x00R\x06isTest\x88\x01\x01B\n" +
+	"\n" +
+	"\b_is_test\"\x7f\n" +
 	"\x19ListSubscriptionsResponse\x12:\n" +
 	"\rsubscriptions\x18\x01 \x03(\v2\x14.sns.v1.SubscriptionR\rsubscriptions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"O\n" +
@@ -1035,6 +1070,7 @@ func file_sns_v1_subscriptions_proto_init() {
 		(*GetSubscriptionRequest_Id)(nil),
 		(*GetSubscriptionRequest_Token)(nil),
 	}
+	file_sns_v1_subscriptions_proto_msgTypes[8].OneofWrappers = []any{}
 	file_sns_v1_subscriptions_proto_msgTypes[10].OneofWrappers = []any{
 		(*DeleteSubscriptionRequest_Id)(nil),
 		(*DeleteSubscriptionRequest_Token)(nil),

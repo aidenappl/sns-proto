@@ -44,6 +44,11 @@ message Subscription {
   string invalid_reason = 12;
   google.protobuf.Timestamp registered_at = 13;
   google.protobuf.Timestamp updated_at = 14;
+  // A test device: test sends (send:test) reach only these.
+  bool is_test = 15;
+  // A name for the test device (at most 64 characters), e.g. "Aiden's
+  // iPhone"; empty when it has none or is_test is false.
+  string test_label = 16;
 }
 
 message RegisterSubscriptionRequest {
@@ -111,6 +116,9 @@ message ListSubscriptionsRequest {
   // At most 100; 0 means the server default.
   int32 page_size = 4;
   string page_token = 5;
+  // Set: only test subscriptions (true) or only the others (false). Unset
+  // means all.
+  optional bool is_test = 6;
 }
 
 message ListSubscriptionsResponse {
