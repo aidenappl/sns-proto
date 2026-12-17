@@ -122,6 +122,50 @@ sns-api, go-sns or an SDK at compile time either.
   install). A new one must be added there and here.
 
 Update the test when you add a service (it counts them) or a v0 field.
+- `SdkErrorReason` keeps every code's number and wire string
+  (`sdkErrorReasons`), and every wire string is a valid AIP-193 reason. A new
+  code is appended there and to the table below.
+
+## Device API refusal reasons (APL-759)
+
+Shipped app binaries decide what to do about a refused device-API call
+(`SdkService` and sns-api's REST `/sdk/v1`), so they need a code that never
+changes rather than message text. `SdkErrorReason` in `sdk.proto` is the list.
+On the wire a code is the value name **without** the `SDK_ERROR_REASON_`
+prefix, upper case, the same string on both transports:
+
+- **Connect:** a `google.rpc.ErrorInfo` error detail (AIP-193),
+  `reason: "<CODE>"`, `domain: "sns.appleby.cloud"`. Metadata keys may be added
+  later; clients ignore keys they don't know.
+- **REST:** `"reason": "<CODE>"` in the error body, alongside the unchanged
+  `success`/`error`/`error_message`/`error_code`. This is the one exception to
+  the lowercase-REST-enum convention, so an SDK compares one spelling.
+
+Why `ErrorInfo` rather than an SNS message: it is the standard Connect/gRPC
+detail (Geo uses the same shape), so generic tooling shows it, and the
+contract adds no field anyone could get wrong. sns-proto doesn't import
+googleapis: the enum is only the registry. sns-api builds the detail with
+`google.golang.org/genproto/googleapis/rpc/errdetails`; sns-swift generates
+`Google_Rpc_ErrorInfo` from `buf.build/googleapis/googleapis`
+(`google/rpc/error_details.proto`) next to sns.v1.
+
+| Code | Status (Connect / REST) | Meaning | SDK action |
+|---|---|---|---|
+| `CREDENTIALS_REQUIRED` | Unauthenticated / 401 (PermissionDenied / 403 for a non-device Connect caller) | No usable device credential: no install token and no `X-SNS-App`, or a bearer that isn't `sni_` | Configuration error; don't retry |
+| `INSTALL_TOKEN_REQUIRED` | Unauthenticated / 401 | `X-SNS-App` alone on a call other than the creating `ReportState` | Send the install token |
+| `INSTALL_TOKEN_INVALID` | Unauthenticated / 401 | The install token is unknown or no longer valid | Start a new install id (ReportState) |
+| `INSTALL_EXISTS` | Unauthenticated / 401 | ReportState without a token named an install id SNS already knows | Start a new install id |
+| `INSTALL_MISMATCH` | Unauthenticated / 401 | `install_id` isn't the token's install | SDK bug: log it |
+| `APP_UNKNOWN` | Unauthenticated / 401 | `X-SNS-App` names no app | Configuration error; don't reset |
+| `APP_MISMATCH` | Unauthenticated / 401 | `X-SNS-App` and the install token belong to different apps | Configuration error |
+| `ORIGIN_REFUSED` | PermissionDenied / 403 | A browser Origin not in the app's `sdk_origins` | Configuration error |
+| `IDENTITY_TOKEN_REFUSED` | Unauthenticated / 401 | Identify's identity token was refused; the message says why | Fetch a fresh token from the app's backend |
+| `RATE_LIMITED` | ResourceExhausted / 429 | Too many requests from the IP or install | Wait (`Retry-After` when given), then retry |
+
+**Codes are only ever added.** Never rename, renumber or reuse one, and never
+move a refusal to another code. The messages also stay as they are: SDK
+builds that predate the codes match on them. A client treats an unknown code,
+or none (an older sns-api), like any refusal with that status.
 
 **Keep it platform-neutral.** v1 delivers iOS only, but nothing outside the
 `ios` block and the APNs-specific messages (`ApnsConfig`, `ApnsTokenKey`,

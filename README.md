@@ -16,7 +16,7 @@ speak gRPC, gRPC-Web and Connect JSON.
 | `AnalyticsService` | backends, dashboard | Message funnels, app trends, event timelines |
 | `EventsService` | backends, dashboard | `WatchEvents`: a live stream of delivery, interaction, outcome, subscription and device events |
 | `WebhooksService` | backends, dashboard | Signed per-app webhooks |
-| `SdkService` | devices (SNS SDKs) | Report device state, upsert the push subscription, identify/logout, batched interaction events and outcomes, reset the badge. Authenticated by the app's public id (`X-SNS-App`) to create an install, then by that install's own token |
+| `SdkService` | devices (SNS SDKs) | Report device state, upsert the push subscription, identify/logout, batched interaction events and outcomes, reset the badge. Authenticated by the app's public id (`X-SNS-App`) to create an install, then by that install's own token. Refusals carry a stable `SdkErrorReason` code (AGENTS.md) |
 | `OrgsService`, `AppsService` | admins | Orgs, their members, invites and audit log; apps (including their SDK browser origins), platforms, provider credentials, server keys, identity keys |
 | `AccountsService` | admins | Who am I; SNS's own accounts and their `snp_` personal tokens |
 
