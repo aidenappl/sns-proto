@@ -73,6 +73,9 @@ const (
 	// AppsServiceRevokeIdentityKeyProcedure is the fully-qualified name of the AppsService's
 	// RevokeIdentityKey RPC.
 	AppsServiceRevokeIdentityKeyProcedure = "/sns.v1.AppsService/RevokeIdentityKey"
+	// AppsServiceSetSubscriptionTestProcedure is the fully-qualified name of the AppsService's
+	// SetSubscriptionTest RPC.
+	AppsServiceSetSubscriptionTestProcedure = "/sns.v1.AppsService/SetSubscriptionTest"
 )
 
 // AppsServiceClient is a client for the sns.v1.AppsService service.
@@ -111,6 +114,10 @@ type AppsServiceClient interface {
 	ListIdentityKeys(context.Context, *connect.Request[v1.ListIdentityKeysRequest]) (*connect.Response[v1.ListIdentityKeysResponse], error)
 	// RevokeIdentityKey revokes an identity key.
 	RevokeIdentityKey(context.Context, *connect.Request[v1.RevokeIdentityKeyRequest]) (*connect.Response[v1.RevokeIdentityKeyResponse], error)
+	// SetSubscriptionTest marks one of the app's subscriptions as a test
+	// device, with a label, or unmarks it. Test sends (send:test) reach only
+	// test subscriptions. Needs manage_app; audited.
+	SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error)
 }
 
 // NewAppsServiceClient constructs a client for the sns.v1.AppsService service. By default, it uses
@@ -214,6 +221,12 @@ func NewAppsServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(appsServiceMethods.ByName("RevokeIdentityKey")),
 			connect.WithClientOptions(opts...),
 		),
+		setSubscriptionTest: connect.NewClient[v1.SetSubscriptionTestRequest, v1.SetSubscriptionTestResponse](
+			httpClient,
+			baseURL+AppsServiceSetSubscriptionTestProcedure,
+			connect.WithSchema(appsServiceMethods.ByName("SetSubscriptionTest")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -234,6 +247,7 @@ type appsServiceClient struct {
 	addIdentityKey       *connect.Client[v1.AddIdentityKeyRequest, v1.AddIdentityKeyResponse]
 	listIdentityKeys     *connect.Client[v1.ListIdentityKeysRequest, v1.ListIdentityKeysResponse]
 	revokeIdentityKey    *connect.Client[v1.RevokeIdentityKeyRequest, v1.RevokeIdentityKeyResponse]
+	setSubscriptionTest  *connect.Client[v1.SetSubscriptionTestRequest, v1.SetSubscriptionTestResponse]
 }
 
 // CreateApp calls sns.v1.AppsService.CreateApp.
@@ -311,6 +325,11 @@ func (c *appsServiceClient) RevokeIdentityKey(ctx context.Context, req *connect.
 	return c.revokeIdentityKey.CallUnary(ctx, req)
 }
 
+// SetSubscriptionTest calls sns.v1.AppsService.SetSubscriptionTest.
+func (c *appsServiceClient) SetSubscriptionTest(ctx context.Context, req *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error) {
+	return c.setSubscriptionTest.CallUnary(ctx, req)
+}
+
 // AppsServiceHandler is an implementation of the sns.v1.AppsService service.
 type AppsServiceHandler interface {
 	// CreateApp creates an app in an org.
@@ -347,6 +366,10 @@ type AppsServiceHandler interface {
 	ListIdentityKeys(context.Context, *connect.Request[v1.ListIdentityKeysRequest]) (*connect.Response[v1.ListIdentityKeysResponse], error)
 	// RevokeIdentityKey revokes an identity key.
 	RevokeIdentityKey(context.Context, *connect.Request[v1.RevokeIdentityKeyRequest]) (*connect.Response[v1.RevokeIdentityKeyResponse], error)
+	// SetSubscriptionTest marks one of the app's subscriptions as a test
+	// device, with a label, or unmarks it. Test sends (send:test) reach only
+	// test subscriptions. Needs manage_app; audited.
+	SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error)
 }
 
 // NewAppsServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -446,6 +469,12 @@ func NewAppsServiceHandler(svc AppsServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(appsServiceMethods.ByName("RevokeIdentityKey")),
 		connect.WithHandlerOptions(opts...),
 	)
+	appsServiceSetSubscriptionTestHandler := connect.NewUnaryHandler(
+		AppsServiceSetSubscriptionTestProcedure,
+		svc.SetSubscriptionTest,
+		connect.WithSchema(appsServiceMethods.ByName("SetSubscriptionTest")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/sns.v1.AppsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AppsServiceCreateAppProcedure:
@@ -478,6 +507,8 @@ func NewAppsServiceHandler(svc AppsServiceHandler, opts ...connect.HandlerOption
 			appsServiceListIdentityKeysHandler.ServeHTTP(w, r)
 		case AppsServiceRevokeIdentityKeyProcedure:
 			appsServiceRevokeIdentityKeyHandler.ServeHTTP(w, r)
+		case AppsServiceSetSubscriptionTestProcedure:
+			appsServiceSetSubscriptionTestHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -545,4 +576,8 @@ func (UnimplementedAppsServiceHandler) ListIdentityKeys(context.Context, *connec
 
 func (UnimplementedAppsServiceHandler) RevokeIdentityKey(context.Context, *connect.Request[v1.RevokeIdentityKeyRequest]) (*connect.Response[v1.RevokeIdentityKeyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.AppsService.RevokeIdentityKey is not implemented"))
+}
+
+func (UnimplementedAppsServiceHandler) SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.AppsService.SetSubscriptionTest is not implemented"))
 }

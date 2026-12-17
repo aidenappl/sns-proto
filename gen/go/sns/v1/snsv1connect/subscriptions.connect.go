@@ -48,9 +48,6 @@ const (
 	// SubscriptionsServiceDeleteSubscriptionProcedure is the fully-qualified name of the
 	// SubscriptionsService's DeleteSubscription RPC.
 	SubscriptionsServiceDeleteSubscriptionProcedure = "/sns.v1.SubscriptionsService/DeleteSubscription"
-	// SubscriptionsServiceSetSubscriptionTestProcedure is the fully-qualified name of the
-	// SubscriptionsService's SetSubscriptionTest RPC.
-	SubscriptionsServiceSetSubscriptionTestProcedure = "/sns.v1.SubscriptionsService/SetSubscriptionTest"
 )
 
 // SubscriptionsServiceClient is a client for the sns.v1.SubscriptionsService service.
@@ -66,10 +63,6 @@ type SubscriptionsServiceClient interface {
 	ListSubscriptions(context.Context, *connect.Request[v1.ListSubscriptionsRequest]) (*connect.Response[v1.ListSubscriptionsResponse], error)
 	// DeleteSubscription removes a subscription (for example on logout).
 	DeleteSubscription(context.Context, *connect.Request[v1.DeleteSubscriptionRequest]) (*connect.Response[v1.DeleteSubscriptionResponse], error)
-	// SetSubscriptionTest marks a subscription as a test device, with a label,
-	// or unmarks it. Test sends (send:test) reach only test subscriptions.
-	// Admin only: needs manage_app on the app, and is audited.
-	SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error)
 }
 
 // NewSubscriptionsServiceClient constructs a client for the sns.v1.SubscriptionsService service. By
@@ -113,12 +106,6 @@ func NewSubscriptionsServiceClient(httpClient connect.HTTPClient, baseURL string
 			connect.WithSchema(subscriptionsServiceMethods.ByName("DeleteSubscription")),
 			connect.WithClientOptions(opts...),
 		),
-		setSubscriptionTest: connect.NewClient[v1.SetSubscriptionTestRequest, v1.SetSubscriptionTestResponse](
-			httpClient,
-			baseURL+SubscriptionsServiceSetSubscriptionTestProcedure,
-			connect.WithSchema(subscriptionsServiceMethods.ByName("SetSubscriptionTest")),
-			connect.WithClientOptions(opts...),
-		),
 	}
 }
 
@@ -129,7 +116,6 @@ type subscriptionsServiceClient struct {
 	getSubscription            *connect.Client[v1.GetSubscriptionRequest, v1.GetSubscriptionResponse]
 	listSubscriptions          *connect.Client[v1.ListSubscriptionsRequest, v1.ListSubscriptionsResponse]
 	deleteSubscription         *connect.Client[v1.DeleteSubscriptionRequest, v1.DeleteSubscriptionResponse]
-	setSubscriptionTest        *connect.Client[v1.SetSubscriptionTestRequest, v1.SetSubscriptionTestResponse]
 }
 
 // RegisterSubscription calls sns.v1.SubscriptionsService.RegisterSubscription.
@@ -157,11 +143,6 @@ func (c *subscriptionsServiceClient) DeleteSubscription(ctx context.Context, req
 	return c.deleteSubscription.CallUnary(ctx, req)
 }
 
-// SetSubscriptionTest calls sns.v1.SubscriptionsService.SetSubscriptionTest.
-func (c *subscriptionsServiceClient) SetSubscriptionTest(ctx context.Context, req *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error) {
-	return c.setSubscriptionTest.CallUnary(ctx, req)
-}
-
 // SubscriptionsServiceHandler is an implementation of the sns.v1.SubscriptionsService service.
 type SubscriptionsServiceHandler interface {
 	// RegisterSubscription registers a push token, or updates the subscription
@@ -175,10 +156,6 @@ type SubscriptionsServiceHandler interface {
 	ListSubscriptions(context.Context, *connect.Request[v1.ListSubscriptionsRequest]) (*connect.Response[v1.ListSubscriptionsResponse], error)
 	// DeleteSubscription removes a subscription (for example on logout).
 	DeleteSubscription(context.Context, *connect.Request[v1.DeleteSubscriptionRequest]) (*connect.Response[v1.DeleteSubscriptionResponse], error)
-	// SetSubscriptionTest marks a subscription as a test device, with a label,
-	// or unmarks it. Test sends (send:test) reach only test subscriptions.
-	// Admin only: needs manage_app on the app, and is audited.
-	SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error)
 }
 
 // NewSubscriptionsServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -218,12 +195,6 @@ func NewSubscriptionsServiceHandler(svc SubscriptionsServiceHandler, opts ...con
 		connect.WithSchema(subscriptionsServiceMethods.ByName("DeleteSubscription")),
 		connect.WithHandlerOptions(opts...),
 	)
-	subscriptionsServiceSetSubscriptionTestHandler := connect.NewUnaryHandler(
-		SubscriptionsServiceSetSubscriptionTestProcedure,
-		svc.SetSubscriptionTest,
-		connect.WithSchema(subscriptionsServiceMethods.ByName("SetSubscriptionTest")),
-		connect.WithHandlerOptions(opts...),
-	)
 	return "/sns.v1.SubscriptionsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SubscriptionsServiceRegisterSubscriptionProcedure:
@@ -236,8 +207,6 @@ func NewSubscriptionsServiceHandler(svc SubscriptionsServiceHandler, opts ...con
 			subscriptionsServiceListSubscriptionsHandler.ServeHTTP(w, r)
 		case SubscriptionsServiceDeleteSubscriptionProcedure:
 			subscriptionsServiceDeleteSubscriptionHandler.ServeHTTP(w, r)
-		case SubscriptionsServiceSetSubscriptionTestProcedure:
-			subscriptionsServiceSetSubscriptionTestHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -265,8 +234,4 @@ func (UnimplementedSubscriptionsServiceHandler) ListSubscriptions(context.Contex
 
 func (UnimplementedSubscriptionsServiceHandler) DeleteSubscription(context.Context, *connect.Request[v1.DeleteSubscriptionRequest]) (*connect.Response[v1.DeleteSubscriptionResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.SubscriptionsService.DeleteSubscription is not implemented"))
-}
-
-func (UnimplementedSubscriptionsServiceHandler) SetSubscriptionTest(context.Context, *connect.Request[v1.SetSubscriptionTestRequest]) (*connect.Response[v1.SetSubscriptionTestResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.SubscriptionsService.SetSubscriptionTest is not implemented"))
 }

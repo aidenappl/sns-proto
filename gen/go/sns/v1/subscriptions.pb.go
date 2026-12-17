@@ -895,123 +895,6 @@ func (*DeleteSubscriptionResponse) Descriptor() ([]byte, []int) {
 	return file_sns_v1_subscriptions_proto_rawDescGZIP(), []int{11}
 }
 
-type SetSubscriptionTestRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The app's id.
-	App string `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
-	// The subscription's id.
-	SubscriptionId string `protobuf:"bytes,2,opt,name=subscription_id,json=subscriptionId,proto3" json:"subscription_id,omitempty"`
-	// True marks it as a test device; false unmarks it and clears the label.
-	IsTest bool `protobuf:"varint,3,opt,name=is_test,json=isTest,proto3" json:"is_test,omitempty"`
-	// A name for the device, at most 64 characters. Ignored when is_test is
-	// false.
-	TestLabel     string `protobuf:"bytes,4,opt,name=test_label,json=testLabel,proto3" json:"test_label,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetSubscriptionTestRequest) Reset() {
-	*x = SetSubscriptionTestRequest{}
-	mi := &file_sns_v1_subscriptions_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetSubscriptionTestRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetSubscriptionTestRequest) ProtoMessage() {}
-
-func (x *SetSubscriptionTestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_subscriptions_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetSubscriptionTestRequest.ProtoReflect.Descriptor instead.
-func (*SetSubscriptionTestRequest) Descriptor() ([]byte, []int) {
-	return file_sns_v1_subscriptions_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *SetSubscriptionTestRequest) GetApp() string {
-	if x != nil {
-		return x.App
-	}
-	return ""
-}
-
-func (x *SetSubscriptionTestRequest) GetSubscriptionId() string {
-	if x != nil {
-		return x.SubscriptionId
-	}
-	return ""
-}
-
-func (x *SetSubscriptionTestRequest) GetIsTest() bool {
-	if x != nil {
-		return x.IsTest
-	}
-	return false
-}
-
-func (x *SetSubscriptionTestRequest) GetTestLabel() string {
-	if x != nil {
-		return x.TestLabel
-	}
-	return ""
-}
-
-type SetSubscriptionTestResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Subscription  *Subscription          `protobuf:"bytes,1,opt,name=subscription,proto3" json:"subscription,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetSubscriptionTestResponse) Reset() {
-	*x = SetSubscriptionTestResponse{}
-	mi := &file_sns_v1_subscriptions_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetSubscriptionTestResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetSubscriptionTestResponse) ProtoMessage() {}
-
-func (x *SetSubscriptionTestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sns_v1_subscriptions_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetSubscriptionTestResponse.ProtoReflect.Descriptor instead.
-func (*SetSubscriptionTestResponse) Descriptor() ([]byte, []int) {
-	return file_sns_v1_subscriptions_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *SetSubscriptionTestResponse) GetSubscription() *Subscription {
-	if x != nil {
-		return x.Subscription
-	}
-	return nil
-}
-
 var File_sns_v1_subscriptions_proto protoreflect.FileDescriptor
 
 const file_sns_v1_subscriptions_proto_rawDesc = "" +
@@ -1090,22 +973,13 @@ const file_sns_v1_subscriptions_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tH\x00R\x02id\x12\x16\n" +
 	"\x05token\x18\x02 \x01(\tH\x00R\x05tokenB\b\n" +
 	"\x06lookup\"\x1c\n" +
-	"\x1aDeleteSubscriptionResponse\"\x8f\x01\n" +
-	"\x1aSetSubscriptionTestRequest\x12\x10\n" +
-	"\x03app\x18\x01 \x01(\tR\x03app\x12'\n" +
-	"\x0fsubscription_id\x18\x02 \x01(\tR\x0esubscriptionId\x12\x17\n" +
-	"\ais_test\x18\x03 \x01(\bR\x06isTest\x12\x1d\n" +
-	"\n" +
-	"test_label\x18\x04 \x01(\tR\ttestLabel\"W\n" +
-	"\x1bSetSubscriptionTestResponse\x128\n" +
-	"\fsubscription\x18\x01 \x01(\v2\x14.sns.v1.SubscriptionR\fsubscription2\xd9\x04\n" +
+	"\x1aDeleteSubscriptionResponse2\xf9\x03\n" +
 	"\x14SubscriptionsService\x12a\n" +
 	"\x14RegisterSubscription\x12#.sns.v1.RegisterSubscriptionRequest\x1a$.sns.v1.RegisterSubscriptionResponse\x12s\n" +
 	"\x1aBatchRegisterSubscriptions\x12).sns.v1.BatchRegisterSubscriptionsRequest\x1a*.sns.v1.BatchRegisterSubscriptionsResponse\x12R\n" +
 	"\x0fGetSubscription\x12\x1e.sns.v1.GetSubscriptionRequest\x1a\x1f.sns.v1.GetSubscriptionResponse\x12X\n" +
 	"\x11ListSubscriptions\x12 .sns.v1.ListSubscriptionsRequest\x1a!.sns.v1.ListSubscriptionsResponse\x12[\n" +
-	"\x12DeleteSubscription\x12!.sns.v1.DeleteSubscriptionRequest\x1a\".sns.v1.DeleteSubscriptionResponse\x12^\n" +
-	"\x13SetSubscriptionTest\x12\".sns.v1.SetSubscriptionTestRequest\x1a#.sns.v1.SetSubscriptionTestResponseB\x8d\x01\n" +
+	"\x12DeleteSubscription\x12!.sns.v1.DeleteSubscriptionRequest\x1a\".sns.v1.DeleteSubscriptionResponseB\x8d\x01\n" +
 	"\n" +
 	"com.sns.v1B\x12SubscriptionsProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
 
@@ -1121,7 +995,7 @@ func file_sns_v1_subscriptions_proto_rawDescGZIP() []byte {
 	return file_sns_v1_subscriptions_proto_rawDescData
 }
 
-var file_sns_v1_subscriptions_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_sns_v1_subscriptions_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_sns_v1_subscriptions_proto_goTypes = []any{
 	(*Subscription)(nil),                       // 0: sns.v1.Subscription
 	(*RegisterSubscriptionRequest)(nil),        // 1: sns.v1.RegisterSubscriptionRequest
@@ -1135,58 +1009,53 @@ var file_sns_v1_subscriptions_proto_goTypes = []any{
 	(*ListSubscriptionsResponse)(nil),          // 9: sns.v1.ListSubscriptionsResponse
 	(*DeleteSubscriptionRequest)(nil),          // 10: sns.v1.DeleteSubscriptionRequest
 	(*DeleteSubscriptionResponse)(nil),         // 11: sns.v1.DeleteSubscriptionResponse
-	(*SetSubscriptionTestRequest)(nil),         // 12: sns.v1.SetSubscriptionTestRequest
-	(*SetSubscriptionTestResponse)(nil),        // 13: sns.v1.SetSubscriptionTestResponse
-	(Platform)(0),                              // 14: sns.v1.Platform
-	(Provider)(0),                              // 15: sns.v1.Provider
-	(TokenKind)(0),                             // 16: sns.v1.TokenKind
-	(Environment)(0),                           // 17: sns.v1.Environment
-	(PayloadFormat)(0),                         // 18: sns.v1.PayloadFormat
-	(SubscriptionStatus)(0),                    // 19: sns.v1.SubscriptionStatus
-	(Source)(0),                                // 20: sns.v1.Source
-	(*timestamppb.Timestamp)(nil),              // 21: google.protobuf.Timestamp
-	(*DeviceInfo)(nil),                         // 22: sns.v1.DeviceInfo
+	(Platform)(0),                              // 12: sns.v1.Platform
+	(Provider)(0),                              // 13: sns.v1.Provider
+	(TokenKind)(0),                             // 14: sns.v1.TokenKind
+	(Environment)(0),                           // 15: sns.v1.Environment
+	(PayloadFormat)(0),                         // 16: sns.v1.PayloadFormat
+	(SubscriptionStatus)(0),                    // 17: sns.v1.SubscriptionStatus
+	(Source)(0),                                // 18: sns.v1.Source
+	(*timestamppb.Timestamp)(nil),              // 19: google.protobuf.Timestamp
+	(*DeviceInfo)(nil),                         // 20: sns.v1.DeviceInfo
 }
 var file_sns_v1_subscriptions_proto_depIdxs = []int32{
-	14, // 0: sns.v1.Subscription.platform:type_name -> sns.v1.Platform
-	15, // 1: sns.v1.Subscription.provider:type_name -> sns.v1.Provider
-	16, // 2: sns.v1.Subscription.token_kind:type_name -> sns.v1.TokenKind
-	17, // 3: sns.v1.Subscription.environment:type_name -> sns.v1.Environment
-	18, // 4: sns.v1.Subscription.payload_format:type_name -> sns.v1.PayloadFormat
-	19, // 5: sns.v1.Subscription.status:type_name -> sns.v1.SubscriptionStatus
-	20, // 6: sns.v1.Subscription.source:type_name -> sns.v1.Source
-	21, // 7: sns.v1.Subscription.registered_at:type_name -> google.protobuf.Timestamp
-	21, // 8: sns.v1.Subscription.updated_at:type_name -> google.protobuf.Timestamp
-	14, // 9: sns.v1.RegisterSubscriptionRequest.platform:type_name -> sns.v1.Platform
-	17, // 10: sns.v1.RegisterSubscriptionRequest.environment:type_name -> sns.v1.Environment
-	18, // 11: sns.v1.RegisterSubscriptionRequest.payload_format:type_name -> sns.v1.PayloadFormat
-	22, // 12: sns.v1.RegisterSubscriptionRequest.device:type_name -> sns.v1.DeviceInfo
-	16, // 13: sns.v1.RegisterSubscriptionRequest.token_kind:type_name -> sns.v1.TokenKind
+	12, // 0: sns.v1.Subscription.platform:type_name -> sns.v1.Platform
+	13, // 1: sns.v1.Subscription.provider:type_name -> sns.v1.Provider
+	14, // 2: sns.v1.Subscription.token_kind:type_name -> sns.v1.TokenKind
+	15, // 3: sns.v1.Subscription.environment:type_name -> sns.v1.Environment
+	16, // 4: sns.v1.Subscription.payload_format:type_name -> sns.v1.PayloadFormat
+	17, // 5: sns.v1.Subscription.status:type_name -> sns.v1.SubscriptionStatus
+	18, // 6: sns.v1.Subscription.source:type_name -> sns.v1.Source
+	19, // 7: sns.v1.Subscription.registered_at:type_name -> google.protobuf.Timestamp
+	19, // 8: sns.v1.Subscription.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 9: sns.v1.RegisterSubscriptionRequest.platform:type_name -> sns.v1.Platform
+	15, // 10: sns.v1.RegisterSubscriptionRequest.environment:type_name -> sns.v1.Environment
+	16, // 11: sns.v1.RegisterSubscriptionRequest.payload_format:type_name -> sns.v1.PayloadFormat
+	20, // 12: sns.v1.RegisterSubscriptionRequest.device:type_name -> sns.v1.DeviceInfo
+	14, // 13: sns.v1.RegisterSubscriptionRequest.token_kind:type_name -> sns.v1.TokenKind
 	0,  // 14: sns.v1.RegisterSubscriptionResponse.subscription:type_name -> sns.v1.Subscription
 	1,  // 15: sns.v1.BatchRegisterSubscriptionsRequest.subscriptions:type_name -> sns.v1.RegisterSubscriptionRequest
 	5,  // 16: sns.v1.BatchRegisterSubscriptionsResponse.failed:type_name -> sns.v1.BatchRegisterFailure
 	0,  // 17: sns.v1.GetSubscriptionResponse.subscription:type_name -> sns.v1.Subscription
-	19, // 18: sns.v1.ListSubscriptionsRequest.status:type_name -> sns.v1.SubscriptionStatus
-	14, // 19: sns.v1.ListSubscriptionsRequest.platform:type_name -> sns.v1.Platform
+	17, // 18: sns.v1.ListSubscriptionsRequest.status:type_name -> sns.v1.SubscriptionStatus
+	12, // 19: sns.v1.ListSubscriptionsRequest.platform:type_name -> sns.v1.Platform
 	0,  // 20: sns.v1.ListSubscriptionsResponse.subscriptions:type_name -> sns.v1.Subscription
-	0,  // 21: sns.v1.SetSubscriptionTestResponse.subscription:type_name -> sns.v1.Subscription
-	1,  // 22: sns.v1.SubscriptionsService.RegisterSubscription:input_type -> sns.v1.RegisterSubscriptionRequest
-	3,  // 23: sns.v1.SubscriptionsService.BatchRegisterSubscriptions:input_type -> sns.v1.BatchRegisterSubscriptionsRequest
-	6,  // 24: sns.v1.SubscriptionsService.GetSubscription:input_type -> sns.v1.GetSubscriptionRequest
-	8,  // 25: sns.v1.SubscriptionsService.ListSubscriptions:input_type -> sns.v1.ListSubscriptionsRequest
-	10, // 26: sns.v1.SubscriptionsService.DeleteSubscription:input_type -> sns.v1.DeleteSubscriptionRequest
-	12, // 27: sns.v1.SubscriptionsService.SetSubscriptionTest:input_type -> sns.v1.SetSubscriptionTestRequest
-	2,  // 28: sns.v1.SubscriptionsService.RegisterSubscription:output_type -> sns.v1.RegisterSubscriptionResponse
-	4,  // 29: sns.v1.SubscriptionsService.BatchRegisterSubscriptions:output_type -> sns.v1.BatchRegisterSubscriptionsResponse
-	7,  // 30: sns.v1.SubscriptionsService.GetSubscription:output_type -> sns.v1.GetSubscriptionResponse
-	9,  // 31: sns.v1.SubscriptionsService.ListSubscriptions:output_type -> sns.v1.ListSubscriptionsResponse
-	11, // 32: sns.v1.SubscriptionsService.DeleteSubscription:output_type -> sns.v1.DeleteSubscriptionResponse
-	13, // 33: sns.v1.SubscriptionsService.SetSubscriptionTest:output_type -> sns.v1.SetSubscriptionTestResponse
-	28, // [28:34] is the sub-list for method output_type
-	22, // [22:28] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	1,  // 21: sns.v1.SubscriptionsService.RegisterSubscription:input_type -> sns.v1.RegisterSubscriptionRequest
+	3,  // 22: sns.v1.SubscriptionsService.BatchRegisterSubscriptions:input_type -> sns.v1.BatchRegisterSubscriptionsRequest
+	6,  // 23: sns.v1.SubscriptionsService.GetSubscription:input_type -> sns.v1.GetSubscriptionRequest
+	8,  // 24: sns.v1.SubscriptionsService.ListSubscriptions:input_type -> sns.v1.ListSubscriptionsRequest
+	10, // 25: sns.v1.SubscriptionsService.DeleteSubscription:input_type -> sns.v1.DeleteSubscriptionRequest
+	2,  // 26: sns.v1.SubscriptionsService.RegisterSubscription:output_type -> sns.v1.RegisterSubscriptionResponse
+	4,  // 27: sns.v1.SubscriptionsService.BatchRegisterSubscriptions:output_type -> sns.v1.BatchRegisterSubscriptionsResponse
+	7,  // 28: sns.v1.SubscriptionsService.GetSubscription:output_type -> sns.v1.GetSubscriptionResponse
+	9,  // 29: sns.v1.SubscriptionsService.ListSubscriptions:output_type -> sns.v1.ListSubscriptionsResponse
+	11, // 30: sns.v1.SubscriptionsService.DeleteSubscription:output_type -> sns.v1.DeleteSubscriptionResponse
+	26, // [26:31] is the sub-list for method output_type
+	21, // [21:26] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_subscriptions_proto_init() }
@@ -1212,7 +1081,7 @@ func file_sns_v1_subscriptions_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_subscriptions_proto_rawDesc), len(file_sns_v1_subscriptions_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

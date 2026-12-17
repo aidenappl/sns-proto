@@ -9,10 +9,6 @@ import "sns/v1/devices.proto";
 // SubscriptionsService manages push channels from a server backend (an
 // app-scoped `sns_` key). Devices running the SNS SDK use SdkService instead.
 // Tokens go in and never come back out: no response carries a token.
-//
-// SetSubscriptionTest is the exception: an admin RPC, authenticated like
-// AppsService (an SSO session, an `snp_` personal token or the platform admin
-// token, never an `sns_` key), that names its app in the request.
 service SubscriptionsService {
   // RegisterSubscription registers a push token, or updates the subscription
   // that already has it.
@@ -25,10 +21,6 @@ service SubscriptionsService {
   rpc ListSubscriptions(ListSubscriptionsRequest) returns (ListSubscriptionsResponse);
   // DeleteSubscription removes a subscription (for example on logout).
   rpc DeleteSubscription(DeleteSubscriptionRequest) returns (DeleteSubscriptionResponse);
-  // SetSubscriptionTest marks a subscription as a test device, with a label,
-  // or unmarks it. Test sends (send:test) reach only test subscriptions.
-  // Admin only: needs manage_app on the app, and is audited.
-  rpc SetSubscriptionTest(SetSubscriptionTestRequest) returns (SetSubscriptionTestResponse);
 }
 
 // Subscription is a push channel on a device. It never carries the token.
@@ -142,19 +134,3 @@ message DeleteSubscriptionRequest {
 }
 
 message DeleteSubscriptionResponse {}
-
-message SetSubscriptionTestRequest {
-  // The app's id.
-  string app = 1;
-  // The subscription's id.
-  string subscription_id = 2;
-  // True marks it as a test device; false unmarks it and clears the label.
-  bool is_test = 3;
-  // A name for the device, at most 64 characters. Ignored when is_test is
-  // false.
-  string test_label = 4;
-}
-
-message SetSubscriptionTestResponse {
-  Subscription subscription = 1;
-}
