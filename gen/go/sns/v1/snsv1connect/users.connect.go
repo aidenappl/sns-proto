@@ -44,6 +44,8 @@ const (
 	// UsersServiceListUserDevicesProcedure is the fully-qualified name of the UsersService's
 	// ListUserDevices RPC.
 	UsersServiceListUserDevicesProcedure = "/sns.v1.UsersService/ListUserDevices"
+	// UsersServiceGetDeviceProcedure is the fully-qualified name of the UsersService's GetDevice RPC.
+	UsersServiceGetDeviceProcedure = "/sns.v1.UsersService/GetDevice"
 )
 
 // UsersServiceClient is a client for the sns.v1.UsersService service.
@@ -59,6 +61,9 @@ type UsersServiceClient interface {
 	DeleteUser(context.Context, *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error)
 	// ListUserDevices lists the devices a user is linked to.
 	ListUserDevices(context.Context, *connect.Request[v1.ListUserDevicesRequest]) (*connect.Response[v1.ListUserDevicesResponse], error)
+	// GetDevice returns one of the app's devices with its subscriptions and
+	// most recent sessions: the dashboard's device detail.
+	GetDevice(context.Context, *connect.Request[v1.GetDeviceRequest]) (*connect.Response[v1.GetDeviceResponse], error)
 }
 
 // NewUsersServiceClient constructs a client for the sns.v1.UsersService service. By default, it
@@ -102,6 +107,12 @@ func NewUsersServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(usersServiceMethods.ByName("ListUserDevices")),
 			connect.WithClientOptions(opts...),
 		),
+		getDevice: connect.NewClient[v1.GetDeviceRequest, v1.GetDeviceResponse](
+			httpClient,
+			baseURL+UsersServiceGetDeviceProcedure,
+			connect.WithSchema(usersServiceMethods.ByName("GetDevice")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -112,6 +123,7 @@ type usersServiceClient struct {
 	updateUser      *connect.Client[v1.UpdateUserRequest, v1.UpdateUserResponse]
 	deleteUser      *connect.Client[v1.DeleteUserRequest, v1.DeleteUserResponse]
 	listUserDevices *connect.Client[v1.ListUserDevicesRequest, v1.ListUserDevicesResponse]
+	getDevice       *connect.Client[v1.GetDeviceRequest, v1.GetDeviceResponse]
 }
 
 // GetUser calls sns.v1.UsersService.GetUser.
@@ -139,6 +151,11 @@ func (c *usersServiceClient) ListUserDevices(ctx context.Context, req *connect.R
 	return c.listUserDevices.CallUnary(ctx, req)
 }
 
+// GetDevice calls sns.v1.UsersService.GetDevice.
+func (c *usersServiceClient) GetDevice(ctx context.Context, req *connect.Request[v1.GetDeviceRequest]) (*connect.Response[v1.GetDeviceResponse], error) {
+	return c.getDevice.CallUnary(ctx, req)
+}
+
 // UsersServiceHandler is an implementation of the sns.v1.UsersService service.
 type UsersServiceHandler interface {
 	// GetUser returns one user's profile.
@@ -152,6 +169,9 @@ type UsersServiceHandler interface {
 	DeleteUser(context.Context, *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error)
 	// ListUserDevices lists the devices a user is linked to.
 	ListUserDevices(context.Context, *connect.Request[v1.ListUserDevicesRequest]) (*connect.Response[v1.ListUserDevicesResponse], error)
+	// GetDevice returns one of the app's devices with its subscriptions and
+	// most recent sessions: the dashboard's device detail.
+	GetDevice(context.Context, *connect.Request[v1.GetDeviceRequest]) (*connect.Response[v1.GetDeviceResponse], error)
 }
 
 // NewUsersServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -191,6 +211,12 @@ func NewUsersServiceHandler(svc UsersServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(usersServiceMethods.ByName("ListUserDevices")),
 		connect.WithHandlerOptions(opts...),
 	)
+	usersServiceGetDeviceHandler := connect.NewUnaryHandler(
+		UsersServiceGetDeviceProcedure,
+		svc.GetDevice,
+		connect.WithSchema(usersServiceMethods.ByName("GetDevice")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/sns.v1.UsersService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case UsersServiceGetUserProcedure:
@@ -203,6 +229,8 @@ func NewUsersServiceHandler(svc UsersServiceHandler, opts ...connect.HandlerOpti
 			usersServiceDeleteUserHandler.ServeHTTP(w, r)
 		case UsersServiceListUserDevicesProcedure:
 			usersServiceListUserDevicesHandler.ServeHTTP(w, r)
+		case UsersServiceGetDeviceProcedure:
+			usersServiceGetDeviceHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -230,4 +258,8 @@ func (UnimplementedUsersServiceHandler) DeleteUser(context.Context, *connect.Req
 
 func (UnimplementedUsersServiceHandler) ListUserDevices(context.Context, *connect.Request[v1.ListUserDevicesRequest]) (*connect.Response[v1.ListUserDevicesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.UsersService.ListUserDevices is not implemented"))
+}
+
+func (UnimplementedUsersServiceHandler) GetDevice(context.Context, *connect.Request[v1.GetDeviceRequest]) (*connect.Response[v1.GetDeviceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.UsersService.GetDevice is not implemented"))
 }

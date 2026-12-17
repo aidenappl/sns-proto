@@ -11,13 +11,13 @@ speak gRPC, gRPC-Web and Connect JSON.
 |---|---|---|
 | `MessagesService` | backends (`sns_` key) | Send messages; read them with delivery counts and deliveries |
 | `SubscriptionsService` | backends | Register, batch-register, look up, list and delete push subscriptions |
-| `UsersService` | backends | User profiles, reachability, engagement, tags, devices; delete a user |
+| `UsersService` | backends | User profiles (searchable by external id), reachability, engagement, tags, devices and device detail; delete a user |
 | `OutcomesService` | backends | Record and list outcomes (conversions), with attribution |
 | `AnalyticsService` | backends, dashboard | Message funnels, app trends, event timelines |
 | `EventsService` | backends, dashboard | `WatchEvents`: a live stream of delivery, interaction, outcome, subscription and device events |
 | `WebhooksService` | backends, dashboard | Signed per-app webhooks |
 | `SdkService` | devices (SNS SDKs) | Report device state, upsert the push subscription, identify/logout, batched interaction events and outcomes, reset the badge. Authenticated by the app's public id (`X-SNS-App`) to create an install, then by that install's own token |
-| `OrgsService`, `AppsService` | admins | Orgs and their members and invites; apps (including their SDK browser origins), platforms, provider credentials, server keys, identity keys |
+| `OrgsService`, `AppsService` | admins | Orgs, their members, invites and audit log; apps (including their SDK browser origins), platforms, provider credentials, server keys, identity keys |
 | `AccountsService` | admins | Who am I; SNS's own accounts and their `snp_` personal tokens |
 
 The message contract (`content.proto`) is platform-neutral: title, subtitle,

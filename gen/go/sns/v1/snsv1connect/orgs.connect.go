@@ -56,6 +56,9 @@ const (
 	// OrgsServiceRevokeInviteProcedure is the fully-qualified name of the OrgsService's RevokeInvite
 	// RPC.
 	OrgsServiceRevokeInviteProcedure = "/sns.v1.OrgsService/RevokeInvite"
+	// OrgsServiceListAuditEntriesProcedure is the fully-qualified name of the OrgsService's
+	// ListAuditEntries RPC.
+	OrgsServiceListAuditEntriesProcedure = "/sns.v1.OrgsService/ListAuditEntries"
 )
 
 // OrgsServiceClient is a client for the sns.v1.OrgsService service.
@@ -89,6 +92,9 @@ type OrgsServiceClient interface {
 	ListInvites(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
 	// RevokeInvite withdraws an open invite. Needs manage_org.
 	RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
+	// ListAuditEntries lists the org's audit log, newest first: one entry per
+	// write. Needs manage_org.
+	ListAuditEntries(context.Context, *connect.Request[v1.ListAuditEntriesRequest]) (*connect.Response[v1.ListAuditEntriesResponse], error)
 }
 
 // NewOrgsServiceClient constructs a client for the sns.v1.OrgsService service. By default, it uses
@@ -162,21 +168,28 @@ func NewOrgsServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(orgsServiceMethods.ByName("RevokeInvite")),
 			connect.WithClientOptions(opts...),
 		),
+		listAuditEntries: connect.NewClient[v1.ListAuditEntriesRequest, v1.ListAuditEntriesResponse](
+			httpClient,
+			baseURL+OrgsServiceListAuditEntriesProcedure,
+			connect.WithSchema(orgsServiceMethods.ByName("ListAuditEntries")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // orgsServiceClient implements OrgsServiceClient.
 type orgsServiceClient struct {
-	createOrg    *connect.Client[v1.CreateOrgRequest, v1.CreateOrgResponse]
-	getOrg       *connect.Client[v1.GetOrgRequest, v1.GetOrgResponse]
-	listOrgs     *connect.Client[v1.ListOrgsRequest, v1.ListOrgsResponse]
-	updateOrg    *connect.Client[v1.UpdateOrgRequest, v1.UpdateOrgResponse]
-	listMembers  *connect.Client[v1.ListMembersRequest, v1.ListMembersResponse]
-	setMember    *connect.Client[v1.SetMemberRequest, v1.SetMemberResponse]
-	removeMember *connect.Client[v1.RemoveMemberRequest, v1.RemoveMemberResponse]
-	createInvite *connect.Client[v1.CreateInviteRequest, v1.CreateInviteResponse]
-	listInvites  *connect.Client[v1.ListInvitesRequest, v1.ListInvitesResponse]
-	revokeInvite *connect.Client[v1.RevokeInviteRequest, v1.RevokeInviteResponse]
+	createOrg        *connect.Client[v1.CreateOrgRequest, v1.CreateOrgResponse]
+	getOrg           *connect.Client[v1.GetOrgRequest, v1.GetOrgResponse]
+	listOrgs         *connect.Client[v1.ListOrgsRequest, v1.ListOrgsResponse]
+	updateOrg        *connect.Client[v1.UpdateOrgRequest, v1.UpdateOrgResponse]
+	listMembers      *connect.Client[v1.ListMembersRequest, v1.ListMembersResponse]
+	setMember        *connect.Client[v1.SetMemberRequest, v1.SetMemberResponse]
+	removeMember     *connect.Client[v1.RemoveMemberRequest, v1.RemoveMemberResponse]
+	createInvite     *connect.Client[v1.CreateInviteRequest, v1.CreateInviteResponse]
+	listInvites      *connect.Client[v1.ListInvitesRequest, v1.ListInvitesResponse]
+	revokeInvite     *connect.Client[v1.RevokeInviteRequest, v1.RevokeInviteResponse]
+	listAuditEntries *connect.Client[v1.ListAuditEntriesRequest, v1.ListAuditEntriesResponse]
 }
 
 // CreateOrg calls sns.v1.OrgsService.CreateOrg.
@@ -229,6 +242,11 @@ func (c *orgsServiceClient) RevokeInvite(ctx context.Context, req *connect.Reque
 	return c.revokeInvite.CallUnary(ctx, req)
 }
 
+// ListAuditEntries calls sns.v1.OrgsService.ListAuditEntries.
+func (c *orgsServiceClient) ListAuditEntries(ctx context.Context, req *connect.Request[v1.ListAuditEntriesRequest]) (*connect.Response[v1.ListAuditEntriesResponse], error) {
+	return c.listAuditEntries.CallUnary(ctx, req)
+}
+
 // OrgsServiceHandler is an implementation of the sns.v1.OrgsService service.
 type OrgsServiceHandler interface {
 	// CreateOrg creates an org.
@@ -260,6 +278,9 @@ type OrgsServiceHandler interface {
 	ListInvites(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
 	// RevokeInvite withdraws an open invite. Needs manage_org.
 	RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
+	// ListAuditEntries lists the org's audit log, newest first: one entry per
+	// write. Needs manage_org.
+	ListAuditEntries(context.Context, *connect.Request[v1.ListAuditEntriesRequest]) (*connect.Response[v1.ListAuditEntriesResponse], error)
 }
 
 // NewOrgsServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -329,6 +350,12 @@ func NewOrgsServiceHandler(svc OrgsServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(orgsServiceMethods.ByName("RevokeInvite")),
 		connect.WithHandlerOptions(opts...),
 	)
+	orgsServiceListAuditEntriesHandler := connect.NewUnaryHandler(
+		OrgsServiceListAuditEntriesProcedure,
+		svc.ListAuditEntries,
+		connect.WithSchema(orgsServiceMethods.ByName("ListAuditEntries")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/sns.v1.OrgsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case OrgsServiceCreateOrgProcedure:
@@ -351,6 +378,8 @@ func NewOrgsServiceHandler(svc OrgsServiceHandler, opts ...connect.HandlerOption
 			orgsServiceListInvitesHandler.ServeHTTP(w, r)
 		case OrgsServiceRevokeInviteProcedure:
 			orgsServiceRevokeInviteHandler.ServeHTTP(w, r)
+		case OrgsServiceListAuditEntriesProcedure:
+			orgsServiceListAuditEntriesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -398,4 +427,8 @@ func (UnimplementedOrgsServiceHandler) ListInvites(context.Context, *connect.Req
 
 func (UnimplementedOrgsServiceHandler) RevokeInvite(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.RevokeInvite is not implemented"))
+}
+
+func (UnimplementedOrgsServiceHandler) ListAuditEntries(context.Context, *connect.Request[v1.ListAuditEntriesRequest]) (*connect.Response[v1.ListAuditEntriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sns.v1.OrgsService.ListAuditEntries is not implemented"))
 }

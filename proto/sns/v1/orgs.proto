@@ -40,6 +40,9 @@ service OrgsService {
   rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse);
   // RevokeInvite withdraws an open invite. Needs manage_org.
   rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse);
+  // ListAuditEntries lists the org's audit log, newest first: one entry per
+  // write. Needs manage_org.
+  rpc ListAuditEntries(ListAuditEntriesRequest) returns (ListAuditEntriesResponse);
 }
 
 // Org is a tenant: it owns apps, members, keys and credentials.
@@ -212,4 +215,38 @@ message RevokeInviteRequest {
 
 message RevokeInviteResponse {
   Invite invite = 1;
+}
+
+message ListAuditEntriesRequest {
+  // The org's id or slug.
+  string org = 1;
+  // Only entries about this app (its id or slug); empty means the whole org.
+  string app = 2;
+  // At most 100; 0 means the server default.
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListAuditEntriesResponse {
+  repeated AuditEntry entries = 1;
+  string next_page_token = 2;
+}
+
+// AuditEntry is one write, as the audit log records it. It never holds a
+// secret, content or recipients.
+message AuditEntry {
+  // Increasing: a later entry has a larger id.
+  int64 id = 1;
+  Actor actor = 2;
+  string org_id = 3;
+  // Empty for an org-level write.
+  string app_id = 4;
+  // What was done, e.g. "api_key.create".
+  string action = 5;
+  // The kind of thing it was done to, e.g. "api_key".
+  string target_type = 6;
+  string target_id = 7;
+  // The request's id, to find it in the logs.
+  string request_id = 8;
+  google.protobuf.Timestamp created_at = 9;
 }

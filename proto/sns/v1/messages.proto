@@ -88,6 +88,10 @@ message Delivery {
   // The provider's id for the delivery (apns-id), if it gave one.
   string provider_message_id = 11;
   google.protobuf.Timestamp sent_at = 12;
+  // The subscription's platform.
+  Platform platform = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
 }
 
 message GetMessageRequest {

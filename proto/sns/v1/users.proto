@@ -4,6 +4,7 @@ package sns.v1;
 
 import "google/protobuf/timestamp.proto";
 import "sns/v1/devices.proto";
+import "sns/v1/subscriptions.proto";
 
 // UsersService reads and manages an app's users: the app's own user ids
 // (external ids) with their profile, devices, reachability and engagement.
@@ -19,6 +20,9 @@ service UsersService {
   rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
   // ListUserDevices lists the devices a user is linked to.
   rpc ListUserDevices(ListUserDevicesRequest) returns (ListUserDevicesResponse);
+  // GetDevice returns one of the app's devices with its subscriptions and
+  // most recent sessions: the dashboard's device detail.
+  rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
 }
 
 // User is an app's user, keyed by the app's own id.
@@ -85,6 +89,8 @@ message ListUsersRequest {
   // At most 100; 0 means the server default.
   int32 page_size = 2;
   string page_token = 3;
+  // Only users whose external id starts with it (case-sensitive).
+  string query = 4;
 }
 
 message ListUsersResponse {
@@ -123,4 +129,17 @@ message ListUserDevicesRequest {
 message ListUserDevicesResponse {
   repeated Device devices = 1;
   string next_page_token = 2;
+}
+
+message GetDeviceRequest {
+  // The device's id (Device.id).
+  string device_id = 1;
+}
+
+message GetDeviceResponse {
+  Device device = 1;
+  // Every subscription on the device, newest first. Tokens are never returned.
+  repeated Subscription subscriptions = 2;
+  // The device's most recent sessions, newest first (at most 20).
+  repeated Session recent_sessions = 3;
 }

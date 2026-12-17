@@ -580,8 +580,12 @@ func (x *GetMeResponse) GetOrgs() []*OrgAccess {
 type ListAccountsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// At most 100; 0 means the server default.
-	PageSize      int32  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageSize  int32  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only accounts with this status; unspecified means every status.
+	Status AccountStatus `protobuf:"varint,3,opt,name=status,proto3,enum=sns.v1.AccountStatus" json:"status,omitempty"`
+	// Only accounts whose email or name contains it (case-insensitive).
+	Query         string `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -626,6 +630,20 @@ func (x *ListAccountsRequest) GetPageSize() int32 {
 func (x *ListAccountsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListAccountsRequest) GetStatus() AccountStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AccountStatus_ACCOUNT_STATUS_UNSPECIFIED
+}
+
+func (x *ListAccountsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
 	}
 	return ""
 }
@@ -1381,11 +1399,13 @@ const file_sns_v1_accounts_proto_rawDesc = "" +
 	"\aaccount\x18\x02 \x01(\v2\x0f.sns.v1.AccountR\aaccount\x12%\n" +
 	"\x0eplatform_admin\x18\x03 \x01(\bR\rplatformAdmin\x12H\n" +
 	"\x14platform_permissions\x18\x04 \x03(\x0e2\x15.sns.v1.OrgPermissionR\x13platformPermissions\x12%\n" +
-	"\x04orgs\x18\x05 \x03(\v2\x11.sns.v1.OrgAccessR\x04orgs\"Q\n" +
+	"\x04orgs\x18\x05 \x03(\v2\x11.sns.v1.OrgAccessR\x04orgs\"\x96\x01\n" +
 	"\x13ListAccountsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tR\tpageToken\"k\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\x12-\n" +
+	"\x06status\x18\x03 \x01(\x0e2\x15.sns.v1.AccountStatusR\x06status\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\"k\n" +
 	"\x14ListAccountsResponse\x12+\n" +
 	"\baccounts\x18\x01 \x03(\v2\x0f.sns.v1.AccountR\baccounts\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"-\n" +
@@ -1513,41 +1533,42 @@ var file_sns_v1_accounts_proto_depIdxs = []int32{
 	2,  // 11: sns.v1.GetMeResponse.account:type_name -> sns.v1.Account
 	24, // 12: sns.v1.GetMeResponse.platform_permissions:type_name -> sns.v1.OrgPermission
 	4,  // 13: sns.v1.GetMeResponse.orgs:type_name -> sns.v1.OrgAccess
-	2,  // 14: sns.v1.ListAccountsResponse.accounts:type_name -> sns.v1.Account
-	2,  // 15: sns.v1.GetAccountResponse.account:type_name -> sns.v1.Account
-	3,  // 16: sns.v1.GetAccountResponse.memberships:type_name -> sns.v1.Membership
-	0,  // 17: sns.v1.CreateAccountRequest.status:type_name -> sns.v1.AccountStatus
-	2,  // 18: sns.v1.CreateAccountResponse.account:type_name -> sns.v1.Account
-	26, // 19: sns.v1.CreateAccountResponse.accepted_invites:type_name -> sns.v1.Invite
-	0,  // 20: sns.v1.UpdateAccountRequest.status:type_name -> sns.v1.AccountStatus
-	2,  // 21: sns.v1.UpdateAccountResponse.account:type_name -> sns.v1.Account
-	26, // 22: sns.v1.UpdateAccountResponse.accepted_invites:type_name -> sns.v1.Invite
-	5,  // 23: sns.v1.ListPersonalTokensResponse.personal_tokens:type_name -> sns.v1.PersonalToken
-	1,  // 24: sns.v1.CreatePersonalTokenRequest.scopes:type_name -> sns.v1.PersonalTokenScope
-	27, // 25: sns.v1.CreatePersonalTokenRequest.expires_in:type_name -> google.protobuf.Duration
-	5,  // 26: sns.v1.CreatePersonalTokenResponse.personal_token:type_name -> sns.v1.PersonalToken
-	5,  // 27: sns.v1.RevokePersonalTokenResponse.personal_token:type_name -> sns.v1.PersonalToken
-	6,  // 28: sns.v1.AccountsService.GetMe:input_type -> sns.v1.GetMeRequest
-	8,  // 29: sns.v1.AccountsService.ListAccounts:input_type -> sns.v1.ListAccountsRequest
-	10, // 30: sns.v1.AccountsService.GetAccount:input_type -> sns.v1.GetAccountRequest
-	12, // 31: sns.v1.AccountsService.CreateAccount:input_type -> sns.v1.CreateAccountRequest
-	14, // 32: sns.v1.AccountsService.UpdateAccount:input_type -> sns.v1.UpdateAccountRequest
-	16, // 33: sns.v1.AccountsService.ListPersonalTokens:input_type -> sns.v1.ListPersonalTokensRequest
-	18, // 34: sns.v1.AccountsService.CreatePersonalToken:input_type -> sns.v1.CreatePersonalTokenRequest
-	20, // 35: sns.v1.AccountsService.RevokePersonalToken:input_type -> sns.v1.RevokePersonalTokenRequest
-	7,  // 36: sns.v1.AccountsService.GetMe:output_type -> sns.v1.GetMeResponse
-	9,  // 37: sns.v1.AccountsService.ListAccounts:output_type -> sns.v1.ListAccountsResponse
-	11, // 38: sns.v1.AccountsService.GetAccount:output_type -> sns.v1.GetAccountResponse
-	13, // 39: sns.v1.AccountsService.CreateAccount:output_type -> sns.v1.CreateAccountResponse
-	15, // 40: sns.v1.AccountsService.UpdateAccount:output_type -> sns.v1.UpdateAccountResponse
-	17, // 41: sns.v1.AccountsService.ListPersonalTokens:output_type -> sns.v1.ListPersonalTokensResponse
-	19, // 42: sns.v1.AccountsService.CreatePersonalToken:output_type -> sns.v1.CreatePersonalTokenResponse
-	21, // 43: sns.v1.AccountsService.RevokePersonalToken:output_type -> sns.v1.RevokePersonalTokenResponse
-	36, // [36:44] is the sub-list for method output_type
-	28, // [28:36] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	0,  // 14: sns.v1.ListAccountsRequest.status:type_name -> sns.v1.AccountStatus
+	2,  // 15: sns.v1.ListAccountsResponse.accounts:type_name -> sns.v1.Account
+	2,  // 16: sns.v1.GetAccountResponse.account:type_name -> sns.v1.Account
+	3,  // 17: sns.v1.GetAccountResponse.memberships:type_name -> sns.v1.Membership
+	0,  // 18: sns.v1.CreateAccountRequest.status:type_name -> sns.v1.AccountStatus
+	2,  // 19: sns.v1.CreateAccountResponse.account:type_name -> sns.v1.Account
+	26, // 20: sns.v1.CreateAccountResponse.accepted_invites:type_name -> sns.v1.Invite
+	0,  // 21: sns.v1.UpdateAccountRequest.status:type_name -> sns.v1.AccountStatus
+	2,  // 22: sns.v1.UpdateAccountResponse.account:type_name -> sns.v1.Account
+	26, // 23: sns.v1.UpdateAccountResponse.accepted_invites:type_name -> sns.v1.Invite
+	5,  // 24: sns.v1.ListPersonalTokensResponse.personal_tokens:type_name -> sns.v1.PersonalToken
+	1,  // 25: sns.v1.CreatePersonalTokenRequest.scopes:type_name -> sns.v1.PersonalTokenScope
+	27, // 26: sns.v1.CreatePersonalTokenRequest.expires_in:type_name -> google.protobuf.Duration
+	5,  // 27: sns.v1.CreatePersonalTokenResponse.personal_token:type_name -> sns.v1.PersonalToken
+	5,  // 28: sns.v1.RevokePersonalTokenResponse.personal_token:type_name -> sns.v1.PersonalToken
+	6,  // 29: sns.v1.AccountsService.GetMe:input_type -> sns.v1.GetMeRequest
+	8,  // 30: sns.v1.AccountsService.ListAccounts:input_type -> sns.v1.ListAccountsRequest
+	10, // 31: sns.v1.AccountsService.GetAccount:input_type -> sns.v1.GetAccountRequest
+	12, // 32: sns.v1.AccountsService.CreateAccount:input_type -> sns.v1.CreateAccountRequest
+	14, // 33: sns.v1.AccountsService.UpdateAccount:input_type -> sns.v1.UpdateAccountRequest
+	16, // 34: sns.v1.AccountsService.ListPersonalTokens:input_type -> sns.v1.ListPersonalTokensRequest
+	18, // 35: sns.v1.AccountsService.CreatePersonalToken:input_type -> sns.v1.CreatePersonalTokenRequest
+	20, // 36: sns.v1.AccountsService.RevokePersonalToken:input_type -> sns.v1.RevokePersonalTokenRequest
+	7,  // 37: sns.v1.AccountsService.GetMe:output_type -> sns.v1.GetMeResponse
+	9,  // 38: sns.v1.AccountsService.ListAccounts:output_type -> sns.v1.ListAccountsResponse
+	11, // 39: sns.v1.AccountsService.GetAccount:output_type -> sns.v1.GetAccountResponse
+	13, // 40: sns.v1.AccountsService.CreateAccount:output_type -> sns.v1.CreateAccountResponse
+	15, // 41: sns.v1.AccountsService.UpdateAccount:output_type -> sns.v1.UpdateAccountResponse
+	17, // 42: sns.v1.AccountsService.ListPersonalTokens:output_type -> sns.v1.ListPersonalTokensResponse
+	19, // 43: sns.v1.AccountsService.CreatePersonalToken:output_type -> sns.v1.CreatePersonalTokenResponse
+	21, // 44: sns.v1.AccountsService.RevokePersonalToken:output_type -> sns.v1.RevokePersonalTokenResponse
+	37, // [37:45] is the sub-list for method output_type
+	29, // [29:37] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_accounts_proto_init() }

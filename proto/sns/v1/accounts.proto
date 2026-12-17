@@ -129,6 +129,10 @@ message ListAccountsRequest {
   // At most 100; 0 means the server default.
   int32 page_size = 1;
   string page_token = 2;
+  // Only accounts with this status; unspecified means every status.
+  AccountStatus status = 3;
+  // Only accounts whose email or name contains it (case-insensitive).
+  string query = 4;
 }
 
 message ListAccountsResponse {
