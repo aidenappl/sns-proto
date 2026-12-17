@@ -31,7 +31,7 @@ Services: `MessagesService`, `UsersService`, `SubscriptionsService`,
 public id in `X-SNS-App` creates an install, whose shown-once
 `install_token` authenticates every later call; see the service comment),
 and the admin
-`OrgsService` (orgs, members, invites), `AppsService` and `AccountsService`
+`OrgsService` (orgs, members, invites, audit log), `AppsService` and `AccountsService`
 (GetMe, SNS's own accounts and their `snp_` personal tokens). `accounts.proto`
 imports `orgs.proto` (`Invite`, `Actor`), so `orgs.proto` must never import
 `accounts.proto`: protobuf refuses import cycles. A type both need goes in

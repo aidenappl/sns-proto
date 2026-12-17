@@ -1434,6 +1434,244 @@ func (x *RevokeInviteResponse) GetInvite() *Invite {
 	return nil
 }
 
+type ListAuditEntriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The org's id or slug.
+	Org string `protobuf:"bytes,1,opt,name=org,proto3" json:"org,omitempty"`
+	// Only entries about this app (its id or slug); empty means the whole org.
+	App string `protobuf:"bytes,2,opt,name=app,proto3" json:"app,omitempty"`
+	// At most 100; 0 means the server default.
+	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditEntriesRequest) Reset() {
+	*x = ListAuditEntriesRequest{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditEntriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditEntriesRequest) ProtoMessage() {}
+
+func (x *ListAuditEntriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditEntriesRequest.ProtoReflect.Descriptor instead.
+func (*ListAuditEntriesRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ListAuditEntriesRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
+	}
+	return ""
+}
+
+func (x *ListAuditEntriesRequest) GetApp() string {
+	if x != nil {
+		return x.App
+	}
+	return ""
+}
+
+func (x *ListAuditEntriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAuditEntriesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListAuditEntriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*AuditEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditEntriesResponse) Reset() {
+	*x = ListAuditEntriesResponse{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditEntriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditEntriesResponse) ProtoMessage() {}
+
+func (x *ListAuditEntriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditEntriesResponse.ProtoReflect.Descriptor instead.
+func (*ListAuditEntriesResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ListAuditEntriesResponse) GetEntries() []*AuditEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *ListAuditEntriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// AuditEntry is one write, as the audit log records it. It never holds a
+// secret, content or recipients.
+type AuditEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Increasing: a later entry has a larger id.
+	Id    int64  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Actor *Actor `protobuf:"bytes,2,opt,name=actor,proto3" json:"actor,omitempty"`
+	OrgId string `protobuf:"bytes,3,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	// Empty for an org-level write.
+	AppId string `protobuf:"bytes,4,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	// What was done, e.g. "api_key.create".
+	Action string `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	// The kind of thing it was done to, e.g. "api_key".
+	TargetType string `protobuf:"bytes,6,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	TargetId   string `protobuf:"bytes,7,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	// The request's id, to find it in the logs.
+	RequestId     string                 `protobuf:"bytes,8,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditEntry) Reset() {
+	*x = AuditEntry{}
+	mi := &file_sns_v1_orgs_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditEntry) ProtoMessage() {}
+
+func (x *AuditEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_orgs_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditEntry.ProtoReflect.Descriptor instead.
+func (*AuditEntry) Descriptor() ([]byte, []int) {
+	return file_sns_v1_orgs_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *AuditEntry) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *AuditEntry) GetActor() *Actor {
+	if x != nil {
+		return x.Actor
+	}
+	return nil
+}
+
+func (x *AuditEntry) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *AuditEntry) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 var File_sns_v1_orgs_proto protoreflect.FileDescriptor
 
 const file_sns_v1_orgs_proto_rawDesc = "" +
@@ -1532,13 +1770,36 @@ const file_sns_v1_orgs_proto_rawDesc = "" +
 	"\x03org\x18\x01 \x01(\tR\x03org\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\">\n" +
 	"\x14RevokeInviteResponse\x12&\n" +
-	"\x06invite\x18\x01 \x01(\v2\x0e.sns.v1.InviteR\x06invite*\x8d\x01\n" +
+	"\x06invite\x18\x01 \x01(\v2\x0e.sns.v1.InviteR\x06invite\"y\n" +
+	"\x17ListAuditEntriesRequest\x12\x10\n" +
+	"\x03org\x18\x01 \x01(\tR\x03org\x12\x10\n" +
+	"\x03app\x18\x02 \x01(\tR\x03app\x12\x1b\n" +
+	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\"p\n" +
+	"\x18ListAuditEntriesResponse\x12,\n" +
+	"\aentries\x18\x01 \x03(\v2\x12.sns.v1.AuditEntryR\aentries\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9f\x02\n" +
+	"\n" +
+	"AuditEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12#\n" +
+	"\x05actor\x18\x02 \x01(\v2\r.sns.v1.ActorR\x05actor\x12\x15\n" +
+	"\x06org_id\x18\x03 \x01(\tR\x05orgId\x12\x15\n" +
+	"\x06app_id\x18\x04 \x01(\tR\x05appId\x12\x16\n" +
+	"\x06action\x18\x05 \x01(\tR\x06action\x12\x1f\n" +
+	"\vtarget_type\x18\x06 \x01(\tR\n" +
+	"targetType\x12\x1b\n" +
+	"\ttarget_id\x18\a \x01(\tR\btargetId\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\b \x01(\tR\trequestId\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt*\x8d\x01\n" +
 	"\tActorKind\x12\x1a\n" +
 	"\x16ACTOR_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ACTOR_KIND_ADMIN_TOKEN\x10\x01\x12\x16\n" +
 	"\x12ACTOR_KIND_ACCOUNT\x10\x02\x12\x19\n" +
 	"\x15ACTOR_KIND_SERVER_KEY\x10\x03\x12\x15\n" +
-	"\x11ACTOR_KIND_SYSTEM\x10\x042\xbc\x05\n" +
+	"\x11ACTOR_KIND_SYSTEM\x10\x042\x93\x06\n" +
 	"\vOrgsService\x12@\n" +
 	"\tCreateOrg\x12\x18.sns.v1.CreateOrgRequest\x1a\x19.sns.v1.CreateOrgResponse\x127\n" +
 	"\x06GetOrg\x12\x15.sns.v1.GetOrgRequest\x1a\x16.sns.v1.GetOrgResponse\x12=\n" +
@@ -1549,7 +1810,8 @@ const file_sns_v1_orgs_proto_rawDesc = "" +
 	"\fRemoveMember\x12\x1b.sns.v1.RemoveMemberRequest\x1a\x1c.sns.v1.RemoveMemberResponse\x12I\n" +
 	"\fCreateInvite\x12\x1b.sns.v1.CreateInviteRequest\x1a\x1c.sns.v1.CreateInviteResponse\x12F\n" +
 	"\vListInvites\x12\x1a.sns.v1.ListInvitesRequest\x1a\x1b.sns.v1.ListInvitesResponse\x12I\n" +
-	"\fRevokeInvite\x12\x1b.sns.v1.RevokeInviteRequest\x1a\x1c.sns.v1.RevokeInviteResponseB\x84\x01\n" +
+	"\fRevokeInvite\x12\x1b.sns.v1.RevokeInviteRequest\x1a\x1c.sns.v1.RevokeInviteResponse\x12U\n" +
+	"\x10ListAuditEntries\x12\x1f.sns.v1.ListAuditEntriesRequest\x1a .sns.v1.ListAuditEntriesResponseB\x84\x01\n" +
 	"\n" +
 	"com.sns.v1B\tOrgsProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
 
@@ -1566,85 +1828,93 @@ func file_sns_v1_orgs_proto_rawDescGZIP() []byte {
 }
 
 var file_sns_v1_orgs_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_sns_v1_orgs_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_sns_v1_orgs_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_sns_v1_orgs_proto_goTypes = []any{
-	(ActorKind)(0),                // 0: sns.v1.ActorKind
-	(*Org)(nil),                   // 1: sns.v1.Org
-	(*CreateOrgRequest)(nil),      // 2: sns.v1.CreateOrgRequest
-	(*CreateOrgResponse)(nil),     // 3: sns.v1.CreateOrgResponse
-	(*GetOrgRequest)(nil),         // 4: sns.v1.GetOrgRequest
-	(*GetOrgResponse)(nil),        // 5: sns.v1.GetOrgResponse
-	(*ListOrgsRequest)(nil),       // 6: sns.v1.ListOrgsRequest
-	(*ListOrgsResponse)(nil),      // 7: sns.v1.ListOrgsResponse
-	(*UpdateOrgRequest)(nil),      // 8: sns.v1.UpdateOrgRequest
-	(*UpdateOrgResponse)(nil),     // 9: sns.v1.UpdateOrgResponse
-	(*Member)(nil),                // 10: sns.v1.Member
-	(*Invite)(nil),                // 11: sns.v1.Invite
-	(*Actor)(nil),                 // 12: sns.v1.Actor
-	(*ListMembersRequest)(nil),    // 13: sns.v1.ListMembersRequest
-	(*ListMembersResponse)(nil),   // 14: sns.v1.ListMembersResponse
-	(*SetMemberRequest)(nil),      // 15: sns.v1.SetMemberRequest
-	(*SetMemberResponse)(nil),     // 16: sns.v1.SetMemberResponse
-	(*RemoveMemberRequest)(nil),   // 17: sns.v1.RemoveMemberRequest
-	(*RemoveMemberResponse)(nil),  // 18: sns.v1.RemoveMemberResponse
-	(*CreateInviteRequest)(nil),   // 19: sns.v1.CreateInviteRequest
-	(*CreateInviteResponse)(nil),  // 20: sns.v1.CreateInviteResponse
-	(*ListInvitesRequest)(nil),    // 21: sns.v1.ListInvitesRequest
-	(*ListInvitesResponse)(nil),   // 22: sns.v1.ListInvitesResponse
-	(*RevokeInviteRequest)(nil),   // 23: sns.v1.RevokeInviteRequest
-	(*RevokeInviteResponse)(nil),  // 24: sns.v1.RevokeInviteResponse
-	(*timestamppb.Timestamp)(nil), // 25: google.protobuf.Timestamp
-	(OrgRole)(0),                  // 26: sns.v1.OrgRole
-	(*durationpb.Duration)(nil),   // 27: google.protobuf.Duration
+	(ActorKind)(0),                   // 0: sns.v1.ActorKind
+	(*Org)(nil),                      // 1: sns.v1.Org
+	(*CreateOrgRequest)(nil),         // 2: sns.v1.CreateOrgRequest
+	(*CreateOrgResponse)(nil),        // 3: sns.v1.CreateOrgResponse
+	(*GetOrgRequest)(nil),            // 4: sns.v1.GetOrgRequest
+	(*GetOrgResponse)(nil),           // 5: sns.v1.GetOrgResponse
+	(*ListOrgsRequest)(nil),          // 6: sns.v1.ListOrgsRequest
+	(*ListOrgsResponse)(nil),         // 7: sns.v1.ListOrgsResponse
+	(*UpdateOrgRequest)(nil),         // 8: sns.v1.UpdateOrgRequest
+	(*UpdateOrgResponse)(nil),        // 9: sns.v1.UpdateOrgResponse
+	(*Member)(nil),                   // 10: sns.v1.Member
+	(*Invite)(nil),                   // 11: sns.v1.Invite
+	(*Actor)(nil),                    // 12: sns.v1.Actor
+	(*ListMembersRequest)(nil),       // 13: sns.v1.ListMembersRequest
+	(*ListMembersResponse)(nil),      // 14: sns.v1.ListMembersResponse
+	(*SetMemberRequest)(nil),         // 15: sns.v1.SetMemberRequest
+	(*SetMemberResponse)(nil),        // 16: sns.v1.SetMemberResponse
+	(*RemoveMemberRequest)(nil),      // 17: sns.v1.RemoveMemberRequest
+	(*RemoveMemberResponse)(nil),     // 18: sns.v1.RemoveMemberResponse
+	(*CreateInviteRequest)(nil),      // 19: sns.v1.CreateInviteRequest
+	(*CreateInviteResponse)(nil),     // 20: sns.v1.CreateInviteResponse
+	(*ListInvitesRequest)(nil),       // 21: sns.v1.ListInvitesRequest
+	(*ListInvitesResponse)(nil),      // 22: sns.v1.ListInvitesResponse
+	(*RevokeInviteRequest)(nil),      // 23: sns.v1.RevokeInviteRequest
+	(*RevokeInviteResponse)(nil),     // 24: sns.v1.RevokeInviteResponse
+	(*ListAuditEntriesRequest)(nil),  // 25: sns.v1.ListAuditEntriesRequest
+	(*ListAuditEntriesResponse)(nil), // 26: sns.v1.ListAuditEntriesResponse
+	(*AuditEntry)(nil),               // 27: sns.v1.AuditEntry
+	(*timestamppb.Timestamp)(nil),    // 28: google.protobuf.Timestamp
+	(OrgRole)(0),                     // 29: sns.v1.OrgRole
+	(*durationpb.Duration)(nil),      // 30: google.protobuf.Duration
 }
 var file_sns_v1_orgs_proto_depIdxs = []int32{
-	25, // 0: sns.v1.Org.created_at:type_name -> google.protobuf.Timestamp
+	28, // 0: sns.v1.Org.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 1: sns.v1.CreateOrgResponse.org:type_name -> sns.v1.Org
 	1,  // 2: sns.v1.GetOrgResponse.org:type_name -> sns.v1.Org
 	1,  // 3: sns.v1.ListOrgsResponse.orgs:type_name -> sns.v1.Org
 	1,  // 4: sns.v1.UpdateOrgResponse.org:type_name -> sns.v1.Org
-	26, // 5: sns.v1.Member.role:type_name -> sns.v1.OrgRole
-	25, // 6: sns.v1.Member.created_at:type_name -> google.protobuf.Timestamp
-	26, // 7: sns.v1.Invite.role:type_name -> sns.v1.OrgRole
+	29, // 5: sns.v1.Member.role:type_name -> sns.v1.OrgRole
+	28, // 6: sns.v1.Member.created_at:type_name -> google.protobuf.Timestamp
+	29, // 7: sns.v1.Invite.role:type_name -> sns.v1.OrgRole
 	12, // 8: sns.v1.Invite.invited_by:type_name -> sns.v1.Actor
-	25, // 9: sns.v1.Invite.expires_at:type_name -> google.protobuf.Timestamp
-	25, // 10: sns.v1.Invite.accepted_at:type_name -> google.protobuf.Timestamp
-	25, // 11: sns.v1.Invite.revoked_at:type_name -> google.protobuf.Timestamp
-	25, // 12: sns.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
+	28, // 9: sns.v1.Invite.expires_at:type_name -> google.protobuf.Timestamp
+	28, // 10: sns.v1.Invite.accepted_at:type_name -> google.protobuf.Timestamp
+	28, // 11: sns.v1.Invite.revoked_at:type_name -> google.protobuf.Timestamp
+	28, // 12: sns.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 13: sns.v1.Actor.kind:type_name -> sns.v1.ActorKind
 	10, // 14: sns.v1.ListMembersResponse.members:type_name -> sns.v1.Member
-	26, // 15: sns.v1.SetMemberRequest.role:type_name -> sns.v1.OrgRole
+	29, // 15: sns.v1.SetMemberRequest.role:type_name -> sns.v1.OrgRole
 	10, // 16: sns.v1.SetMemberResponse.member:type_name -> sns.v1.Member
-	26, // 17: sns.v1.CreateInviteRequest.role:type_name -> sns.v1.OrgRole
-	27, // 18: sns.v1.CreateInviteRequest.expires_in:type_name -> google.protobuf.Duration
+	29, // 17: sns.v1.CreateInviteRequest.role:type_name -> sns.v1.OrgRole
+	30, // 18: sns.v1.CreateInviteRequest.expires_in:type_name -> google.protobuf.Duration
 	11, // 19: sns.v1.CreateInviteResponse.invite:type_name -> sns.v1.Invite
 	11, // 20: sns.v1.ListInvitesResponse.invites:type_name -> sns.v1.Invite
 	11, // 21: sns.v1.RevokeInviteResponse.invite:type_name -> sns.v1.Invite
-	2,  // 22: sns.v1.OrgsService.CreateOrg:input_type -> sns.v1.CreateOrgRequest
-	4,  // 23: sns.v1.OrgsService.GetOrg:input_type -> sns.v1.GetOrgRequest
-	6,  // 24: sns.v1.OrgsService.ListOrgs:input_type -> sns.v1.ListOrgsRequest
-	8,  // 25: sns.v1.OrgsService.UpdateOrg:input_type -> sns.v1.UpdateOrgRequest
-	13, // 26: sns.v1.OrgsService.ListMembers:input_type -> sns.v1.ListMembersRequest
-	15, // 27: sns.v1.OrgsService.SetMember:input_type -> sns.v1.SetMemberRequest
-	17, // 28: sns.v1.OrgsService.RemoveMember:input_type -> sns.v1.RemoveMemberRequest
-	19, // 29: sns.v1.OrgsService.CreateInvite:input_type -> sns.v1.CreateInviteRequest
-	21, // 30: sns.v1.OrgsService.ListInvites:input_type -> sns.v1.ListInvitesRequest
-	23, // 31: sns.v1.OrgsService.RevokeInvite:input_type -> sns.v1.RevokeInviteRequest
-	3,  // 32: sns.v1.OrgsService.CreateOrg:output_type -> sns.v1.CreateOrgResponse
-	5,  // 33: sns.v1.OrgsService.GetOrg:output_type -> sns.v1.GetOrgResponse
-	7,  // 34: sns.v1.OrgsService.ListOrgs:output_type -> sns.v1.ListOrgsResponse
-	9,  // 35: sns.v1.OrgsService.UpdateOrg:output_type -> sns.v1.UpdateOrgResponse
-	14, // 36: sns.v1.OrgsService.ListMembers:output_type -> sns.v1.ListMembersResponse
-	16, // 37: sns.v1.OrgsService.SetMember:output_type -> sns.v1.SetMemberResponse
-	18, // 38: sns.v1.OrgsService.RemoveMember:output_type -> sns.v1.RemoveMemberResponse
-	20, // 39: sns.v1.OrgsService.CreateInvite:output_type -> sns.v1.CreateInviteResponse
-	22, // 40: sns.v1.OrgsService.ListInvites:output_type -> sns.v1.ListInvitesResponse
-	24, // 41: sns.v1.OrgsService.RevokeInvite:output_type -> sns.v1.RevokeInviteResponse
-	32, // [32:42] is the sub-list for method output_type
-	22, // [22:32] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	27, // 22: sns.v1.ListAuditEntriesResponse.entries:type_name -> sns.v1.AuditEntry
+	12, // 23: sns.v1.AuditEntry.actor:type_name -> sns.v1.Actor
+	28, // 24: sns.v1.AuditEntry.created_at:type_name -> google.protobuf.Timestamp
+	2,  // 25: sns.v1.OrgsService.CreateOrg:input_type -> sns.v1.CreateOrgRequest
+	4,  // 26: sns.v1.OrgsService.GetOrg:input_type -> sns.v1.GetOrgRequest
+	6,  // 27: sns.v1.OrgsService.ListOrgs:input_type -> sns.v1.ListOrgsRequest
+	8,  // 28: sns.v1.OrgsService.UpdateOrg:input_type -> sns.v1.UpdateOrgRequest
+	13, // 29: sns.v1.OrgsService.ListMembers:input_type -> sns.v1.ListMembersRequest
+	15, // 30: sns.v1.OrgsService.SetMember:input_type -> sns.v1.SetMemberRequest
+	17, // 31: sns.v1.OrgsService.RemoveMember:input_type -> sns.v1.RemoveMemberRequest
+	19, // 32: sns.v1.OrgsService.CreateInvite:input_type -> sns.v1.CreateInviteRequest
+	21, // 33: sns.v1.OrgsService.ListInvites:input_type -> sns.v1.ListInvitesRequest
+	23, // 34: sns.v1.OrgsService.RevokeInvite:input_type -> sns.v1.RevokeInviteRequest
+	25, // 35: sns.v1.OrgsService.ListAuditEntries:input_type -> sns.v1.ListAuditEntriesRequest
+	3,  // 36: sns.v1.OrgsService.CreateOrg:output_type -> sns.v1.CreateOrgResponse
+	5,  // 37: sns.v1.OrgsService.GetOrg:output_type -> sns.v1.GetOrgResponse
+	7,  // 38: sns.v1.OrgsService.ListOrgs:output_type -> sns.v1.ListOrgsResponse
+	9,  // 39: sns.v1.OrgsService.UpdateOrg:output_type -> sns.v1.UpdateOrgResponse
+	14, // 40: sns.v1.OrgsService.ListMembers:output_type -> sns.v1.ListMembersResponse
+	16, // 41: sns.v1.OrgsService.SetMember:output_type -> sns.v1.SetMemberResponse
+	18, // 42: sns.v1.OrgsService.RemoveMember:output_type -> sns.v1.RemoveMemberResponse
+	20, // 43: sns.v1.OrgsService.CreateInvite:output_type -> sns.v1.CreateInviteResponse
+	22, // 44: sns.v1.OrgsService.ListInvites:output_type -> sns.v1.ListInvitesResponse
+	24, // 45: sns.v1.OrgsService.RevokeInvite:output_type -> sns.v1.RevokeInviteResponse
+	26, // 46: sns.v1.OrgsService.ListAuditEntries:output_type -> sns.v1.ListAuditEntriesResponse
+	36, // [36:47] is the sub-list for method output_type
+	25, // [25:36] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_orgs_proto_init() }
@@ -1660,7 +1930,7 @@ func file_sns_v1_orgs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_orgs_proto_rawDesc), len(file_sns_v1_orgs_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   24,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

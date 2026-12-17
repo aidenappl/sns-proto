@@ -395,8 +395,12 @@ type Delivery struct {
 	// The provider's id for the delivery (apns-id), if it gave one.
 	ProviderMessageId string                 `protobuf:"bytes,11,opt,name=provider_message_id,json=providerMessageId,proto3" json:"provider_message_id,omitempty"`
 	SentAt            *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The subscription's platform.
+	Platform      Platform               `protobuf:"varint,13,opt,name=platform,proto3,enum=sns.v1.Platform" json:"platform,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Delivery) Reset() {
@@ -509,6 +513,27 @@ func (x *Delivery) GetProviderMessageId() string {
 func (x *Delivery) GetSentAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.SentAt
+	}
+	return nil
+}
+
+func (x *Delivery) GetPlatform() Platform {
+	if x != nil {
+		return x.Platform
+	}
+	return Platform_PLATFORM_UNSPECIFIED
+}
+
+func (x *Delivery) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Delivery) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
 	}
 	return nil
 }
@@ -865,7 +890,7 @@ const file_sns_v1_messages_proto_rawDesc = "" +
 	"\x06queued\x18\x01 \x01(\x05R\x06queued\x12\x18\n" +
 	"\asending\x18\x02 \x01(\x05R\asending\x12\x12\n" +
 	"\x04sent\x18\x03 \x01(\x05R\x04sent\x12\x16\n" +
-	"\x06failed\x18\x04 \x01(\x05R\x06failed\"\x96\x04\n" +
+	"\x06failed\x18\x04 \x01(\x05R\x06failed\"\xba\x05\n" +
 	"\bDelivery\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -880,7 +905,12 @@ const file_sns_v1_messages_proto_rawDesc = "" +
 	"\x0fprovider_reason\x18\n" +
 	" \x01(\tR\x0eproviderReason\x12.\n" +
 	"\x13provider_message_id\x18\v \x01(\tR\x11providerMessageId\x123\n" +
-	"\asent_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAtB\x12\n" +
+	"\asent_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\x12,\n" +
+	"\bplatform\x18\r \x01(\x0e2\x10.sns.v1.PlatformR\bplatform\x129\n" +
+	"\n" +
+	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x12\n" +
 	"\x10_provider_status\"#\n" +
 	"\x11GetMessageRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"?\n" +
@@ -961,23 +991,26 @@ var file_sns_v1_messages_proto_depIdxs = []int32{
 	17, // 9: sns.v1.Delivery.provider:type_name -> sns.v1.Provider
 	18, // 10: sns.v1.Delivery.environment:type_name -> sns.v1.Environment
 	14, // 11: sns.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
-	3,  // 12: sns.v1.GetMessageResponse.message:type_name -> sns.v1.Message
-	3,  // 13: sns.v1.ListMessagesResponse.messages:type_name -> sns.v1.Message
-	15, // 14: sns.v1.ListDeliveriesRequest.status:type_name -> sns.v1.DeliveryStatus
-	5,  // 15: sns.v1.ListDeliveriesResponse.deliveries:type_name -> sns.v1.Delivery
-	1,  // 16: sns.v1.MessagesService.SendMessage:input_type -> sns.v1.SendMessageRequest
-	6,  // 17: sns.v1.MessagesService.GetMessage:input_type -> sns.v1.GetMessageRequest
-	8,  // 18: sns.v1.MessagesService.ListMessages:input_type -> sns.v1.ListMessagesRequest
-	10, // 19: sns.v1.MessagesService.ListDeliveries:input_type -> sns.v1.ListDeliveriesRequest
-	2,  // 20: sns.v1.MessagesService.SendMessage:output_type -> sns.v1.SendMessageResponse
-	7,  // 21: sns.v1.MessagesService.GetMessage:output_type -> sns.v1.GetMessageResponse
-	9,  // 22: sns.v1.MessagesService.ListMessages:output_type -> sns.v1.ListMessagesResponse
-	11, // 23: sns.v1.MessagesService.ListDeliveries:output_type -> sns.v1.ListDeliveriesResponse
-	20, // [20:24] is the sub-list for method output_type
-	16, // [16:20] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	13, // 12: sns.v1.Delivery.platform:type_name -> sns.v1.Platform
+	14, // 13: sns.v1.Delivery.created_at:type_name -> google.protobuf.Timestamp
+	14, // 14: sns.v1.Delivery.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 15: sns.v1.GetMessageResponse.message:type_name -> sns.v1.Message
+	3,  // 16: sns.v1.ListMessagesResponse.messages:type_name -> sns.v1.Message
+	15, // 17: sns.v1.ListDeliveriesRequest.status:type_name -> sns.v1.DeliveryStatus
+	5,  // 18: sns.v1.ListDeliveriesResponse.deliveries:type_name -> sns.v1.Delivery
+	1,  // 19: sns.v1.MessagesService.SendMessage:input_type -> sns.v1.SendMessageRequest
+	6,  // 20: sns.v1.MessagesService.GetMessage:input_type -> sns.v1.GetMessageRequest
+	8,  // 21: sns.v1.MessagesService.ListMessages:input_type -> sns.v1.ListMessagesRequest
+	10, // 22: sns.v1.MessagesService.ListDeliveries:input_type -> sns.v1.ListDeliveriesRequest
+	2,  // 23: sns.v1.MessagesService.SendMessage:output_type -> sns.v1.SendMessageResponse
+	7,  // 24: sns.v1.MessagesService.GetMessage:output_type -> sns.v1.GetMessageResponse
+	9,  // 25: sns.v1.MessagesService.ListMessages:output_type -> sns.v1.ListMessagesResponse
+	11, // 26: sns.v1.MessagesService.ListDeliveries:output_type -> sns.v1.ListDeliveriesResponse
+	23, // [23:27] is the sub-list for method output_type
+	19, // [19:23] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_messages_proto_init() }

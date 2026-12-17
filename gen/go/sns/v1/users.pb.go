@@ -493,8 +493,10 @@ type ListUsersRequest struct {
 	// Only users with this tag key set.
 	Tag string `protobuf:"bytes,1,opt,name=tag,proto3" json:"tag,omitempty"`
 	// At most 100; 0 means the server default.
-	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageSize  int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only users whose external id starts with it (case-sensitive).
+	Query         string `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -546,6 +548,13 @@ func (x *ListUsersRequest) GetPageSize() int32 {
 func (x *ListUsersRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListUsersRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
 	}
 	return ""
 }
@@ -918,11 +927,118 @@ func (x *ListUserDevicesResponse) GetNextPageToken() string {
 	return ""
 }
 
+type GetDeviceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The device's id (Device.id).
+	DeviceId      string `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDeviceRequest) Reset() {
+	*x = GetDeviceRequest{}
+	mi := &file_sns_v1_users_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceRequest) ProtoMessage() {}
+
+func (x *GetDeviceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_users_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceRequest.ProtoReflect.Descriptor instead.
+func (*GetDeviceRequest) Descriptor() ([]byte, []int) {
+	return file_sns_v1_users_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetDeviceRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+type GetDeviceResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Device *Device                `protobuf:"bytes,1,opt,name=device,proto3" json:"device,omitempty"`
+	// Every subscription on the device, newest first. Tokens are never returned.
+	Subscriptions []*Subscription `protobuf:"bytes,2,rep,name=subscriptions,proto3" json:"subscriptions,omitempty"`
+	// The device's most recent sessions, newest first (at most 20).
+	RecentSessions []*Session `protobuf:"bytes,3,rep,name=recent_sessions,json=recentSessions,proto3" json:"recent_sessions,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetDeviceResponse) Reset() {
+	*x = GetDeviceResponse{}
+	mi := &file_sns_v1_users_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceResponse) ProtoMessage() {}
+
+func (x *GetDeviceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sns_v1_users_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceResponse.ProtoReflect.Descriptor instead.
+func (*GetDeviceResponse) Descriptor() ([]byte, []int) {
+	return file_sns_v1_users_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetDeviceResponse) GetDevice() *Device {
+	if x != nil {
+		return x.Device
+	}
+	return nil
+}
+
+func (x *GetDeviceResponse) GetSubscriptions() []*Subscription {
+	if x != nil {
+		return x.Subscriptions
+	}
+	return nil
+}
+
+func (x *GetDeviceResponse) GetRecentSessions() []*Session {
+	if x != nil {
+		return x.RecentSessions
+	}
+	return nil
+}
+
 var File_sns_v1_users_proto protoreflect.FileDescriptor
 
 const file_sns_v1_users_proto_rawDesc = "" +
 	"\n" +
-	"\x12sns/v1/users.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14sns/v1/devices.proto\"\x8f\x04\n" +
+	"\x12sns/v1/users.proto\x12\x06sns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14sns/v1/devices.proto\x1a\x1asns/v1/subscriptions.proto\"\x8f\x04\n" +
 	"\x04User\x12\x1f\n" +
 	"\vexternal_id\x18\x01 \x01(\tR\n" +
 	"externalId\x12>\n" +
@@ -963,12 +1079,13 @@ const file_sns_v1_users_proto_rawDesc = "" +
 	"\vexternal_id\x18\x01 \x01(\tR\n" +
 	"externalId\"3\n" +
 	"\x0fGetUserResponse\x12 \n" +
-	"\x04user\x18\x01 \x01(\v2\f.sns.v1.UserR\x04user\"`\n" +
+	"\x04user\x18\x01 \x01(\v2\f.sns.v1.UserR\x04user\"v\n" +
 	"\x10ListUsersRequest\x12\x10\n" +
 	"\x03tag\x18\x01 \x01(\tR\x03tag\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"_\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\"_\n" +
 	"\x11ListUsersResponse\x12\"\n" +
 	"\x05users\x18\x01 \x03(\v2\f.sns.v1.UserR\x05users\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb0\x02\n" +
@@ -999,14 +1116,20 @@ const file_sns_v1_users_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"k\n" +
 	"\x17ListUserDevicesResponse\x12(\n" +
 	"\adevices\x18\x01 \x03(\v2\x0e.sns.v1.DeviceR\adevices\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*\xf3\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"/\n" +
+	"\x10GetDeviceRequest\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\"\xb1\x01\n" +
+	"\x11GetDeviceResponse\x12&\n" +
+	"\x06device\x18\x01 \x01(\v2\x0e.sns.v1.DeviceR\x06device\x12:\n" +
+	"\rsubscriptions\x18\x02 \x03(\v2\x14.sns.v1.SubscriptionR\rsubscriptions\x128\n" +
+	"\x0frecent_sessions\x18\x03 \x03(\v2\x0f.sns.v1.SessionR\x0erecentSessions*\xf3\x01\n" +
 	"\x11UnreachableReason\x12\"\n" +
 	"\x1eUNREACHABLE_REASON_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dUNREACHABLE_REASON_NO_DEVICES\x10\x01\x12'\n" +
 	"#UNREACHABLE_REASON_NO_SUBSCRIPTIONS\x10\x02\x12(\n" +
 	"$UNREACHABLE_REASON_PERMISSION_DENIED\x10\x03\x12 \n" +
 	"\x1cUNREACHABLE_REASON_OPTED_OUT\x10\x04\x12\"\n" +
-	"\x1eUNREACHABLE_REASON_ALL_INVALID\x10\x052\xea\x02\n" +
+	"\x1eUNREACHABLE_REASON_ALL_INVALID\x10\x052\xac\x03\n" +
 	"\fUsersService\x12:\n" +
 	"\aGetUser\x12\x16.sns.v1.GetUserRequest\x1a\x17.sns.v1.GetUserResponse\x12@\n" +
 	"\tListUsers\x12\x18.sns.v1.ListUsersRequest\x1a\x19.sns.v1.ListUsersResponse\x12C\n" +
@@ -1014,7 +1137,8 @@ const file_sns_v1_users_proto_rawDesc = "" +
 	"UpdateUser\x12\x19.sns.v1.UpdateUserRequest\x1a\x1a.sns.v1.UpdateUserResponse\x12C\n" +
 	"\n" +
 	"DeleteUser\x12\x19.sns.v1.DeleteUserRequest\x1a\x1a.sns.v1.DeleteUserResponse\x12R\n" +
-	"\x0fListUserDevices\x12\x1e.sns.v1.ListUserDevicesRequest\x1a\x1f.sns.v1.ListUserDevicesResponseB\x85\x01\n" +
+	"\x0fListUserDevices\x12\x1e.sns.v1.ListUserDevicesRequest\x1a\x1f.sns.v1.ListUserDevicesResponse\x12@\n" +
+	"\tGetDevice\x12\x18.sns.v1.GetDeviceRequest\x1a\x19.sns.v1.GetDeviceResponseB\x85\x01\n" +
 	"\n" +
 	"com.sns.v1B\n" +
 	"UsersProtoP\x01Z2github.com/aidenappl/sns-proto/gen/go/sns/v1;snsv1\xa2\x02\x03SXX\xaa\x02\x06Sns.V1\xca\x02\x06Sns\\V1\xe2\x02\x12Sns\\V1\\GPBMetadata\xea\x02\aSns::V1b\x06proto3"
@@ -1032,7 +1156,7 @@ func file_sns_v1_users_proto_rawDescGZIP() []byte {
 }
 
 var file_sns_v1_users_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_sns_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_sns_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_sns_v1_users_proto_goTypes = []any{
 	(UnreachableReason)(0),          // 0: sns.v1.UnreachableReason
 	(*User)(nil),                    // 1: sns.v1.User
@@ -1049,44 +1173,53 @@ var file_sns_v1_users_proto_goTypes = []any{
 	(*DeleteUserResponse)(nil),      // 12: sns.v1.DeleteUserResponse
 	(*ListUserDevicesRequest)(nil),  // 13: sns.v1.ListUserDevicesRequest
 	(*ListUserDevicesResponse)(nil), // 14: sns.v1.ListUserDevicesResponse
-	nil,                             // 15: sns.v1.User.TagsEntry
-	nil,                             // 16: sns.v1.UpdateUserRequest.SetTagsEntry
-	(*timestamppb.Timestamp)(nil),   // 17: google.protobuf.Timestamp
-	(*Device)(nil),                  // 18: sns.v1.Device
+	(*GetDeviceRequest)(nil),        // 15: sns.v1.GetDeviceRequest
+	(*GetDeviceResponse)(nil),       // 16: sns.v1.GetDeviceResponse
+	nil,                             // 17: sns.v1.User.TagsEntry
+	nil,                             // 18: sns.v1.UpdateUserRequest.SetTagsEntry
+	(*timestamppb.Timestamp)(nil),   // 19: google.protobuf.Timestamp
+	(*Device)(nil),                  // 20: sns.v1.Device
+	(*Subscription)(nil),            // 21: sns.v1.Subscription
+	(*Session)(nil),                 // 22: sns.v1.Session
 }
 var file_sns_v1_users_proto_depIdxs = []int32{
-	17, // 0: sns.v1.User.first_seen_at:type_name -> google.protobuf.Timestamp
-	17, // 1: sns.v1.User.last_seen_at:type_name -> google.protobuf.Timestamp
-	15, // 2: sns.v1.User.tags:type_name -> sns.v1.User.TagsEntry
+	19, // 0: sns.v1.User.first_seen_at:type_name -> google.protobuf.Timestamp
+	19, // 1: sns.v1.User.last_seen_at:type_name -> google.protobuf.Timestamp
+	17, // 2: sns.v1.User.tags:type_name -> sns.v1.User.TagsEntry
 	2,  // 3: sns.v1.User.reachability:type_name -> sns.v1.Reachability
 	3,  // 4: sns.v1.User.engagement:type_name -> sns.v1.Engagement
 	0,  // 5: sns.v1.Reachability.reason:type_name -> sns.v1.UnreachableReason
 	4,  // 6: sns.v1.Engagement.last_7_days:type_name -> sns.v1.EngagementWindow
 	4,  // 7: sns.v1.Engagement.last_30_days:type_name -> sns.v1.EngagementWindow
 	4,  // 8: sns.v1.Engagement.last_90_days:type_name -> sns.v1.EngagementWindow
-	17, // 9: sns.v1.Engagement.last_opened_at:type_name -> google.protobuf.Timestamp
-	17, // 10: sns.v1.Engagement.last_action_at:type_name -> google.protobuf.Timestamp
-	17, // 11: sns.v1.Engagement.last_outcome_at:type_name -> google.protobuf.Timestamp
+	19, // 9: sns.v1.Engagement.last_opened_at:type_name -> google.protobuf.Timestamp
+	19, // 10: sns.v1.Engagement.last_action_at:type_name -> google.protobuf.Timestamp
+	19, // 11: sns.v1.Engagement.last_outcome_at:type_name -> google.protobuf.Timestamp
 	1,  // 12: sns.v1.GetUserResponse.user:type_name -> sns.v1.User
 	1,  // 13: sns.v1.ListUsersResponse.users:type_name -> sns.v1.User
-	16, // 14: sns.v1.UpdateUserRequest.set_tags:type_name -> sns.v1.UpdateUserRequest.SetTagsEntry
+	18, // 14: sns.v1.UpdateUserRequest.set_tags:type_name -> sns.v1.UpdateUserRequest.SetTagsEntry
 	1,  // 15: sns.v1.UpdateUserResponse.user:type_name -> sns.v1.User
-	18, // 16: sns.v1.ListUserDevicesResponse.devices:type_name -> sns.v1.Device
-	5,  // 17: sns.v1.UsersService.GetUser:input_type -> sns.v1.GetUserRequest
-	7,  // 18: sns.v1.UsersService.ListUsers:input_type -> sns.v1.ListUsersRequest
-	9,  // 19: sns.v1.UsersService.UpdateUser:input_type -> sns.v1.UpdateUserRequest
-	11, // 20: sns.v1.UsersService.DeleteUser:input_type -> sns.v1.DeleteUserRequest
-	13, // 21: sns.v1.UsersService.ListUserDevices:input_type -> sns.v1.ListUserDevicesRequest
-	6,  // 22: sns.v1.UsersService.GetUser:output_type -> sns.v1.GetUserResponse
-	8,  // 23: sns.v1.UsersService.ListUsers:output_type -> sns.v1.ListUsersResponse
-	10, // 24: sns.v1.UsersService.UpdateUser:output_type -> sns.v1.UpdateUserResponse
-	12, // 25: sns.v1.UsersService.DeleteUser:output_type -> sns.v1.DeleteUserResponse
-	14, // 26: sns.v1.UsersService.ListUserDevices:output_type -> sns.v1.ListUserDevicesResponse
-	22, // [22:27] is the sub-list for method output_type
-	17, // [17:22] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	20, // 16: sns.v1.ListUserDevicesResponse.devices:type_name -> sns.v1.Device
+	20, // 17: sns.v1.GetDeviceResponse.device:type_name -> sns.v1.Device
+	21, // 18: sns.v1.GetDeviceResponse.subscriptions:type_name -> sns.v1.Subscription
+	22, // 19: sns.v1.GetDeviceResponse.recent_sessions:type_name -> sns.v1.Session
+	5,  // 20: sns.v1.UsersService.GetUser:input_type -> sns.v1.GetUserRequest
+	7,  // 21: sns.v1.UsersService.ListUsers:input_type -> sns.v1.ListUsersRequest
+	9,  // 22: sns.v1.UsersService.UpdateUser:input_type -> sns.v1.UpdateUserRequest
+	11, // 23: sns.v1.UsersService.DeleteUser:input_type -> sns.v1.DeleteUserRequest
+	13, // 24: sns.v1.UsersService.ListUserDevices:input_type -> sns.v1.ListUserDevicesRequest
+	15, // 25: sns.v1.UsersService.GetDevice:input_type -> sns.v1.GetDeviceRequest
+	6,  // 26: sns.v1.UsersService.GetUser:output_type -> sns.v1.GetUserResponse
+	8,  // 27: sns.v1.UsersService.ListUsers:output_type -> sns.v1.ListUsersResponse
+	10, // 28: sns.v1.UsersService.UpdateUser:output_type -> sns.v1.UpdateUserResponse
+	12, // 29: sns.v1.UsersService.DeleteUser:output_type -> sns.v1.DeleteUserResponse
+	14, // 30: sns.v1.UsersService.ListUserDevices:output_type -> sns.v1.ListUserDevicesResponse
+	16, // 31: sns.v1.UsersService.GetDevice:output_type -> sns.v1.GetDeviceResponse
+	26, // [26:32] is the sub-list for method output_type
+	20, // [20:26] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_sns_v1_users_proto_init() }
@@ -1095,6 +1228,7 @@ func file_sns_v1_users_proto_init() {
 		return
 	}
 	file_sns_v1_devices_proto_init()
+	file_sns_v1_subscriptions_proto_init()
 	file_sns_v1_users_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1102,7 +1236,7 @@ func file_sns_v1_users_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sns_v1_users_proto_rawDesc), len(file_sns_v1_users_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
