@@ -32,7 +32,13 @@ public id in `X-SNS-App` creates an install, whose shown-once
 `install_token` authenticates every later call; see the service comment),
 and the admin
 `OrgsService` (orgs, members, invites, audit log), `AppsService` and `AccountsService`
-(GetMe, SNS's own accounts and their `snp_` personal tokens). `accounts.proto`
+(GetMe, SNS's own accounts and their `snp_` personal tokens).
+`SubscriptionsService.SetSubscriptionTest` (APL-762) is the one admin RPC in a
+backend service: it is authenticated like `AppsService` (session, `snp_` or
+the platform admin token, never an `sns_` key, so sns-api routes that
+procedure to its admin authenticator), names its app in `app`, and marks or
+unmarks a subscription as a labelled test device (`Subscription.is_test`,
+`test_label`). Test sends (`send:test`) reach only test subscriptions. `accounts.proto`
 imports `orgs.proto` (`Invite`, `Actor`), so `orgs.proto` must never import
 `accounts.proto`: protobuf refuses import cycles. A type both need goes in
 `common.proto`.

@@ -10,7 +10,7 @@ speak gRPC, gRPC-Web and Connect JSON.
 | Service | For | What |
 |---|---|---|
 | `MessagesService` | backends (`sns_` key) | Send messages; read them with delivery counts and deliveries |
-| `SubscriptionsService` | backends | Register, batch-register, look up, list and delete push subscriptions |
+| `SubscriptionsService` | backends (`SetSubscriptionTest`: admins) | Register, batch-register, look up, list (filter by `is_test`) and delete push subscriptions; mark one as a labelled test device |
 | `UsersService` | backends | User profiles (searchable by external id), reachability, engagement, tags, devices and device detail; delete a user |
 | `OutcomesService` | backends | Record and list outcomes (conversions), with attribution |
 | `AnalyticsService` | backends, dashboard | Message funnels, app trends, event timelines |
